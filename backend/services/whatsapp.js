@@ -1260,28 +1260,31 @@ class WhatsAppManager {
                 const summaryText = `[Commande] ${orderPayload.itemCount} article(s) — ${totalStr} (total estimé)`;
 
                 // Build or get conversation
-                let conversation = await db.get('SELECT * FROM conversations WHERE agent_id = ? AND contact_jid = ?', agentId, sender);
-                if (!conversation) {
+                let conv = conversation || await db.get('SELECT * FROM conversations WHERE agent_id = ? AND contact_jid = ?', agentId, sender);
+                if (!conv) {
                     const convId = uuidv4();
                     await db.run(`INSERT INTO conversations (id, agent_id, contact_jid, contact_name, contact_number, push_name, last_message_at) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
                         convId, agentId, sender, contactName, contactNumber, message.pushName || null);
-                    conversation = await db.get('SELECT * FROM conversations WHERE id = ?', convId);
+                    conv = await db.get('SELECT * FROM conversations WHERE id = ?', convId);
                 }
 
                 // Save order message with JSON payload as content
                 await db.run(`
                     INSERT INTO messages (id, conversation_id, role, content, whatsapp_id, message_type, created_at)
                     VALUES (?, ?, 'user', ?, ?, 'order', ?)
-                    ON CONFLICT(whatsapp_id) DO NOTHING
-                `, inMsgId, conversation.id, JSON.stringify(orderPayload), message.key.id, createdAt);
+                `, inMsgId, conv.id, JSON.stringify(orderPayload), message.key.id, createdAt);
 
                 await db.run(`UPDATE conversations SET last_message_at = ?, status = 'unread', unread_messages_count = COALESCE(unread_messages_count, 0) + 1 WHERE id = ?`,
-                    createdAt, conversation.id);
+                    createdAt, conv.id);
 
-                void notifyConversationUpdate(conversation.id, {
+                void notifyConversationUpdate(conv.id, {
                     id: inMsgId, role: 'user', content: JSON.stringify(orderPayload),
                     whatsapp_id: message.key.id, message_type: 'order', created_at: createdAt
-                });
+                }, agent.user_id);
+
+                if (!isNew) {
+                    notificationService.notifyNewMessage(agent.user_id, contactName, summaryText);
+                }
 
                 console.log(`[WhatsApp] 🛒 Catalog order received from ${contactName}: ${summaryText}`);
                 return null; // Stop further processing — no AI reply for orders
