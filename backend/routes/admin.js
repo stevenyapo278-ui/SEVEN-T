@@ -373,10 +373,10 @@ router.put('/users/:id', authenticateAdmin, requirePermission('users.write'), as
                 nextMonth.setMonth(nextMonth.getMonth() + 1);
                 
                 setClauses.push('subscription_status = ?');
-                params.push('active');
+                params.push(plan === 'free' ? 'trialing' : 'active');
                 
                 setClauses.push('subscription_end_date = ?');
-                params.push(nextMonth.toISOString());
+                params.push(subscription_end_date ? new Date(subscription_end_date).toISOString() : nextMonth.toISOString());
             }
         }
         if (credits !== undefined && credits !== null) {

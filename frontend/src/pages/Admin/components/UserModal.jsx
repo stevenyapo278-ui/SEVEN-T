@@ -220,7 +220,7 @@ export default function UserModal({ user, onClose, onSave, plans = [], rolesList
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Plan tarifaire</label>
                 <select
@@ -244,6 +244,15 @@ export default function UserModal({ user, onClose, onSave, plans = [], rolesList
                   onChange={(e) => setFormData({ ...formData, credits: e.target.value === '' ? 0 : parseInt(e.target.value, 10) })}
                   className="input-dark w-full"
                   placeholder="-1 = illimité"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5" title="Date de fin de période d'essai ou d'abonnement">Fin d&apos;essai / abo</label>
+                <input
+                  type="date"
+                  value={formData.subscription_end_date}
+                  onChange={(e) => setFormData({ ...formData, subscription_end_date: e.target.value })}
+                  className="input-dark w-full"
                 />
               </div>
             </div>
