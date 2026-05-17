@@ -501,112 +501,120 @@ export default function Campaigns() {
               }`}
               style={{ animationDelay: `${index * 50}ms` }}
             >
-              <div className="flex items-center gap-3 sm:gap-4">
-                {/* Selection Checkbox */}
-                <div 
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSelect(c.id); }}
-                  className="flex-shrink-0"
-                >
-                  <div className={`w-6 h-6 rounded-lg border transition-all flex items-center justify-center cursor-pointer ${
-                    isSelected
-                      ? 'bg-blue-500 border-blue-500 text-white'
-                      : isDark ? 'border-space-600 bg-space-900/50 hover:border-space-500' : 'border-gray-200 bg-gray-50 hover:border-gray-300'
-                  }`}>
-                    {isSelected && <Check className="w-4 h-4" />}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                  {/* Selection Checkbox */}
+                  <div 
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSelect(c.id); }}
+                    className="flex-shrink-0"
+                  >
+                    <div className={`w-6 h-6 rounded-lg border transition-all flex items-center justify-center cursor-pointer ${
+                      isSelected
+                        ? 'bg-blue-500 border-blue-500 text-white'
+                        : isDark ? 'border-space-600 bg-space-900/50 hover:border-space-500' : 'border-gray-200 bg-gray-50 hover:border-gray-300'
+                    }`}>
+                      {isSelected && <Check className="w-4 h-4" />}
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <h3 className={`font-semibold truncate transition-colors ${isDark ? 'text-gray-100 group-hover:text-gold-400' : 'text-gray-900 group-hover:text-blue-600'}`}>
-                        {c.name}
-                      </h3>
-                      {getStatusBadge(c.status)}
-                    </div>
-                  </div>
-                  <p className={`text-xs sm:text-sm line-clamp-1 mt-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{c.message}</p>
-                  
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[10px] sm:text-xs text-gray-400 font-bold">
-                    <div className="flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-blue-400" />
-                      <span>{c.recipients_count ?? 0}</span>
-                    </div>
-                    {c.scheduled_at && (
-                      <div className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-gold-400" />
-                        <span>
-                          {new Date(c.scheduled_at).toLocaleString('fr-FR', {
-                            day: '2-digit', month: '2-digit', year: 'numeric',
-                            hour: '2-digit', minute: '2-digit'
-                          })}
-                        </span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <h3 className={`font-semibold truncate transition-colors ${isDark ? 'text-gray-100 group-hover:text-gold-400' : 'text-gray-900 group-hover:text-blue-600'}`}>
+                          {c.name}
+                        </h3>
+                        {getStatusBadge(c.status)}
                       </div>
-                    )}
-                    <div className="flex items-center gap-1.5">
-                      <Bot className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="truncate max-w-[120px]">{c.agent_name || 'Aucun agent'}</span>
+                    </div>
+                    <p className={`text-xs sm:text-sm line-clamp-1 mt-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{c.message}</p>
+                    
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[10px] sm:text-xs text-gray-400 font-bold">
+                      <div className="flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-blue-400" />
+                        <span>{c.recipients_count ?? 0}</span>
+                      </div>
+                      {c.scheduled_at && (
+                        <div className="flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-gold-400" />
+                          <span>
+                            {new Date(c.scheduled_at).toLocaleString('fr-FR', {
+                              day: '2-digit', month: '2-digit', year: 'numeric',
+                              hour: '2-digit', minute: '2-digit'
+                            })}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-1.5">
+                        <Bot className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="truncate max-w-[120px]">{c.agent_name || 'Aucun agent'}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Actions */}
-                <div className="hidden sm:flex items-center gap-1 flex-shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-1 flex-shrink-0 flex-wrap justify-end pt-3 sm:pt-0 border-t sm:border-t-0 border-white/5 sm:border-transparent w-full sm:w-auto">
                   {(c.status === 'sent' || c.status === 'failed') && (
                     <button 
                       onClick={(e) => { e.stopPropagation(); handleRelaunch(c.id); }} 
-                      className="p-2 text-orange-400 hover:bg-orange-500/10 rounded-xl transition-all"
+                      className="flex items-center gap-1.5 p-2 text-orange-400 hover:bg-orange-500/10 rounded-xl transition-all text-xs font-semibold"
                       title="Relancer"
                     >
                       <RefreshCw className="w-4 h-4" />
+                      <span className="sm:hidden">Relancer</span>
                     </button>
                   )}
                   {c.status !== 'sent' && c.status !== 'sending' && (
                     <>
                       <button 
                         onClick={(e) => { e.stopPropagation(); openRecipientsModal(c); }} 
-                        className="p-2 text-blue-400 hover:bg-blue-500/10 rounded-xl transition-all"
+                        className="flex items-center gap-1.5 p-2 text-blue-400 hover:bg-blue-500/10 rounded-xl transition-all text-xs font-semibold"
                         title="Destinataires"
                       >
                         <Users className="w-4 h-4" />
+                        <span className="sm:hidden">Destinataires</span>
                       </button>
                       <button 
                         onClick={(e) => { e.stopPropagation(); openEditModal(c); }} 
-                        className="p-2 text-amber-400 hover:bg-amber-500/10 rounded-xl transition-all"
+                        className="flex items-center gap-1.5 p-2 text-amber-400 hover:bg-amber-500/10 rounded-xl transition-all text-xs font-semibold"
                         title="Modifier"
                       >
                         <Edit3 className="w-4 h-4" />
+                        <span className="sm:hidden">Modifier</span>
                       </button>
                       <button 
                         onClick={(e) => { e.stopPropagation(); handleSendCampaign(c); }} 
-                        className="p-2 text-emerald-400 hover:bg-emerald-500/10 rounded-xl transition-all"
+                        className="flex items-center gap-1.5 px-3 py-2 sm:p-2 bg-emerald-500/10 sm:bg-transparent text-emerald-400 hover:bg-emerald-500/20 rounded-xl transition-all text-xs font-bold border border-emerald-500/20 sm:border-transparent"
                         title="Lancer"
                       >
                         <Send className="w-4 h-4" />
+                        <span className="sm:hidden">Lancer</span>
                       </button>
                     </>
                   )}
                   {c.status === 'sending' && (
-                    <div className="p-2 text-indigo-400">
+                    <div className="flex items-center gap-1.5 p-2 text-indigo-400 text-xs font-semibold">
                       <Loader2 className="w-4 h-4 animate-spin" />
+                      <span className="sm:hidden">Envoi...</span>
                     </div>
                   )}
                   <button 
                     onClick={(e) => { e.stopPropagation(); openHistoryModal(c); }} 
-                    className="p-2 text-gray-500 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                    className="flex items-center gap-1.5 p-2 text-gray-500 hover:text-white hover:bg-white/10 rounded-xl transition-all text-xs font-semibold"
                     title="Historique"
                   >
                     <History className="w-4 h-4" />
+                    <span className="sm:hidden">Historique</span>
                   </button>
                   <button 
                     onClick={(e) => { e.stopPropagation(); handleDelete(c.id); }} 
-                    className="p-2 text-gray-500 hover:text-red-400 hover:bg-red-400/10 rounded-xl transition-all"
+                    className="flex items-center gap-1.5 p-2 text-gray-500 hover:text-red-400 hover:bg-red-400/10 rounded-xl transition-all text-xs font-semibold"
                     title="Supprimer"
                   >
                     <Trash2 className="w-4 h-4" />
+                    <span className="sm:hidden">Supprimer</span>
                   </button>
                 </div>
-                <ChevronRight className="w-4 h-4 text-gray-600 sm:hidden" />
               </div>
             </div>
           )
