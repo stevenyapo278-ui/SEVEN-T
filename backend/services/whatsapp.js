@@ -2824,16 +2824,21 @@ class WhatsAppManager {
             }
 
             // Format recipient JID - prefer phone over LID for better delivery
-            const recipientJid = resolveJidForSend(conversation) || resolveConversationJid(conversation);
+            let recipientJid = resolveJidForSend(conversation) || resolveConversationJid(conversation);
             if (!recipientJid) {
                 throw new Error('Contact JID invalide');
             }
+            recipientJid = await this.resolveJidForSend(agent.tool_id, sock, recipientJid);
             if (recipientJid.endsWith('@s.whatsapp.net')) {
                 console.log(`[WhatsApp] Sending to phone JID: ${recipientJid}`);
             }
 
             // Send message via WhatsApp
             const sendResult = await sock.sendMessage(recipientJid, { text: messageText });
+            if (sendResult?.key?.id) {
+                this.sentByAiIds.add(sendResult.key.id);
+                setTimeout(() => this.sentByAiIds.delete(sendResult.key.id), 60000);
+            }
 
             // Save message to database with sender_type = 'human'
             const messageId = `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -3894,14 +3899,19 @@ class WhatsAppManager {
             throw new Error('Votre plan actuel ne permet pas d\'envoyer des messages WhatsApp. Veuillez renouveler votre abonnement.');
         }
 
-        const recipientJid = resolveJidForSend(conversation) || resolveConversationJid(conversation);
+        let recipientJid = resolveJidForSend(conversation) || resolveConversationJid(conversation);
         if (!recipientJid) {
             throw new Error('Contact JID invalide');
         }
+        recipientJid = await this.resolveJidForSend(toolId, sock, recipientJid);
         if (recipientJid.endsWith('@s.whatsapp.net')) {
             console.log(`[WhatsApp] sendMessageAndSave to phone JID: ${recipientJid}`);
         }
         const result = await sock.sendMessage(recipientJid, { text });
+        if (result?.key?.id) {
+            this.sentByAiIds.add(result.key.id);
+            setTimeout(() => this.sentByAiIds.delete(result.key.id), 60000);
+        }
 
         const msgId = uuidv4();
         await db.run(`
@@ -3945,10 +3955,11 @@ class WhatsAppManager {
             throw new Error('Conversation non trouvée');
         }
 
-        const recipientJid = resolveJidForSend(conversation) || resolveConversationJid(conversation);
+        let recipientJid = resolveJidForSend(conversation) || resolveConversationJid(conversation);
         if (!recipientJid) {
             throw new Error('Contact JID invalide');
         }
+        recipientJid = await this.resolveJidForSend(toolId, sock, recipientJid);
 
         const msgId = uuidv4();
         const uploadsDir = join(__dirname, '..', '..', 'uploads', 'messages');
@@ -3969,6 +3980,10 @@ class WhatsAppManager {
             ptt: true,
             mimetype: 'audio/ogg; codecs=opus'
         });
+        if (result?.key?.id) {
+            this.sentByAiIds.add(result.key.id);
+            setTimeout(() => this.sentByAiIds.delete(result.key.id), 60000);
+        }
 
         // 3. Convert to MP3 for dashboard
         const destPath = join(uploadsDir, `${msgId}.mp3`);
@@ -4027,10 +4042,11 @@ class WhatsAppManager {
             throw new Error('Conversation non trouvée');
         }
 
-        const recipientJid = resolveJidForSend(conversation) || resolveConversationJid(conversation);
+        let recipientJid = resolveJidForSend(conversation) || resolveConversationJid(conversation);
         if (!recipientJid) {
             throw new Error('Contact JID invalide');
         }
+        recipientJid = await this.resolveJidForSend(toolId, sock, recipientJid);
 
         const msgId = uuidv4();
         const uploadsDir = join(__dirname, '..', '..', 'uploads', 'messages');
@@ -4056,6 +4072,10 @@ class WhatsAppManager {
                 caption: caption || '',
                 mimetype: mimetype || 'image/jpeg'
             });
+        }
+        if (result?.key?.id) {
+            this.sentByAiIds.add(result.key.id);
+            setTimeout(() => this.sentByAiIds.delete(result.key.id), 60000);
         }
 
         const finalMediaUrl = finalFilename;

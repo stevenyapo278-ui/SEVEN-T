@@ -867,7 +867,8 @@ export default function ConversationDetail() {
       message_type: messageType,
       media_url: mediaPreviewUrl, // temporary local blob URL
       created_at: new Date().toISOString(),
-      sending: true
+      sending: true,
+      sender_type: 'human'
     }
     setMessages(prev => [...prev, tempMessage])
     setInput('')
@@ -878,11 +879,17 @@ export default function ConversationDetail() {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
       
-      setMessages(prev => prev.map(m => 
-        m.id === tempId 
-          ? { ...m, id: result.data?.messageId || tempId, media_url: result.data?.media_url || m.media_url, sending: false }
-          : m
-      ))
+      setMessages(prev => {
+        const realId = result.data?.messageId || tempId
+        if (prev.some(m => m.id === realId && m.id !== tempId)) {
+          return prev.filter(m => m.id !== tempId)
+        }
+        return prev.map(m => 
+          m.id === tempId 
+            ? { ...m, id: realId, media_url: result.data?.media_url || m.media_url, sending: false, sender_type: 'human' }
+            : m
+        )
+      })
       toast.success('Média envoyé')
     } catch (error) {
       setMessages(prev => prev.filter(m => m.id !== tempId))
@@ -912,7 +919,8 @@ export default function ConversationDetail() {
       role: 'assistant',
       content: messageText,
       created_at: new Date().toISOString(),
-      sending: true
+      sending: true,
+      sender_type: 'human'
     }
     setMessages(prev => [...prev, tempMessage])
 
@@ -920,11 +928,17 @@ export default function ConversationDetail() {
       const result = await sendToConversation(conversation.agent_id, id, messageText)
       
       // Replace temp message with real one
-      setMessages(prev => prev.map(m => 
-        m.id === tempId 
-          ? { ...m, id: result.messageId, sending: false }
-          : m
-      ))
+      setMessages(prev => {
+        const realId = result.messageId
+        if (prev.some(m => m.id === realId && m.id !== tempId)) {
+          return prev.filter(m => m.id !== tempId)
+        }
+        return prev.map(m => 
+          m.id === tempId 
+            ? { ...m, id: realId, sending: false, sender_type: 'human' }
+            : m
+        )
+      })
       
       toast.success('Message envoyé')
     } catch (error) {
