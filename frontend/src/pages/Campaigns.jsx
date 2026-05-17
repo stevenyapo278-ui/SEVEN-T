@@ -237,7 +237,10 @@ export default function Campaigns() {
   const handleAddImportedContacts = async (contacts) => {
     if (!recipientsCampaign?.id || contacts.length === 0) return
     try {
-      const payload = contacts.map(c => ({ number: c.jid || c.number, name: c.name || '' }))
+      const payload = contacts.map(c => ({
+        number: c.contact_number || c.number || (c.jid ? c.jid.split('@')[0] : ''),
+        name: c.contact_name || c.name || ''
+      }))
       await api.post(`/campaigns/${recipientsCampaign.id}/recipients`, { recipients: payload })
       toast.success('Contacts ajoutés')
       const campRes = await api.get(`/campaigns/${recipientsCampaign.id}`)

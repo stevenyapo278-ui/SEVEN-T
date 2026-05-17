@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { defaultPlans } from '../config/defaultPlans.js';
+import { clearPlansCache } from '../config/plans.js';
 
 /**
  * PostgreSQL connection pool.
@@ -1695,20 +1696,28 @@ export async function initDatabase() {
                     `, plan.price_yearly, plan.name);
                 }
                 
-                // Migration: add leads_management to features if missing
+                // Migration: ensure core features match default configuration in database
                 try {
                     const dbPlan = await db.get('SELECT features FROM subscription_plans WHERE name = ?', plan.name);
                     if (dbPlan) {
                         const features = JSON.parse(dbPlan.features || '{}');
-                        if (features.leads_management === undefined) {
-                            const defaultFeats = JSON.parse(plan.features || '{}');
-                            features.leads_management = defaultFeats.leads_management;
+                        const defaultFeats = JSON.parse(plan.features || '{}');
+                        let updated = false;
+                        const keysToCheck = ['leads_management', 'campaigns', 'deals_management', 'flows', 'whatsapp_status', 'polls'];
+                        for (const k of keysToCheck) {
+                            if (features[k] !== defaultFeats[k]) {
+                                features[k] = defaultFeats[k];
+                                updated = true;
+                            }
+                        }
+                        if (updated) {
                             await db.run(
                                 'UPDATE subscription_plans SET features = ?, updated_at = CURRENT_TIMESTAMP WHERE name = ?',
                                 JSON.stringify(features),
                                 plan.name
                             );
-                            console.log(`[Migration] Added leads_management to plan ${plan.name}`);
+                            console.log(`[Migration] Updated core features for plan ${plan.name}`);
+                            clearPlansCache();
                         }
                     }
                 } catch (err) {

@@ -186,15 +186,25 @@ router.post('/:id/recipients', async (req, res) => {
             return res.status(400).json({ error: 'Impossible de modifier une campagne envoyée' });
         }
 
+        const existing = await db.all('SELECT contact_number FROM campaign_recipients WHERE campaign_id = ?', req.params.id);
+        const existingNumbers = new Set((existing || []).map(r => String(r.contact_number || '').replace(/\D/g, '')));
+
         let added = 0;
         for (const recipient of recipients) {
-            const result = await db.run('INSERT INTO campaign_recipients (id, campaign_id, contact_number, contact_name) VALUES (?, ?, ?, ?)', uuidv4(), req.params.id, recipient.number, recipient.name || null);
+            let num = String(recipient.number || recipient.contact_number || '').trim();
+            if (num.includes('@')) num = num.split('@')[0];
+            if (!num) continue;
+            const numNorm = num.replace(/\D/g, '');
+            if (!numNorm || existingNumbers.has(numNorm)) continue;
+            existingNumbers.add(numNorm);
+
+            const result = await db.run('INSERT INTO campaign_recipients (id, campaign_id, contact_number, contact_name) VALUES (?, ?, ?, ?)', uuidv4(), req.params.id, num, recipient.name || recipient.contact_name || num);
             if (result.rowCount > 0) added++;
         }
 
         await db.run('UPDATE campaigns SET total_recipients = (SELECT COUNT(*) FROM campaign_recipients WHERE campaign_id = ?) WHERE id = ?', req.params.id, req.params.id);
 
-        res.json({ message: `${added} destinataire(s) ajouté(s)` });
+        res.json({ message: `${added} destinataire(s) ajouté(s)`, added });
     } catch (error) {
         console.error('Add recipients error:', error);
         res.status(500).json({ error: 'Erreur serveur' });
