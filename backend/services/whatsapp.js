@@ -1287,6 +1287,42 @@ class WhatsAppManager {
                 }
 
                 console.log(`[WhatsApp] 🛒 Catalog order received from ${contactName}: ${summaryText}`);
+
+                // Auto-create pending order in database
+                try {
+                    const { orderService } = await import('./orders.js');
+                    let items = orderPayload.products.map(p => ({
+                        productName: p.name,
+                        quantity: p.quantity || 1,
+                        unitPrice: p.price || 0,
+                        productSku: p.sku || null
+                    }));
+                    if (items.length === 0) {
+                        items = [{
+                            productName: orderPayload.message || 'Article du catalogue',
+                            quantity: orderPayload.itemCount || 1,
+                            unitPrice: orderPayload.totalAmount ? orderPayload.totalAmount / (orderPayload.itemCount || 1) : 0
+                        }];
+                    }
+                    const createdOrder = await orderService.createOrder(agent.user_id, {
+                        conversationId: conv.id,
+                        customerName: contactName,
+                        customerPhone: contactNumber,
+                        items,
+                        notes: orderPayload.message ? `Message client: ${orderPayload.message}` : 'Commande passée via le catalogue WhatsApp',
+                        currency: orderPayload.currency || 'CFA',
+                        paymentMethod: 'on_delivery'
+                    });
+                    console.log(`[WhatsApp] Auto-created pending order ${createdOrder?.id || 'unknown'} for catalog order`);
+
+                    // Send delivery info prompt to the client
+                    const deliveryPromptText = `Merci pour votre commande ! 📦\nPour finaliser la livraison de votre commande, merci de nous indiquer :\n📍 Votre ville / commune\n🏘️ Votre quartier précis\n📞 Un numéro de téléphone de contact (si différent)\n\nNous traiterons votre commande dans les plus brefs délais ! 😊`;
+                    await this.sendAutomatedMessageToConversationAndSave(toolId, conv.id, deliveryPromptText, { messageType: 'workflow' });
+                    console.log(`[WhatsApp] Sent delivery prompt to ${contactName}`);
+                } catch (err) {
+                    console.error('[WhatsApp] Error auto-creating order or sending delivery prompt:', err);
+                }
+
                 return null; // Stop further processing — no AI reply for orders
             }
 

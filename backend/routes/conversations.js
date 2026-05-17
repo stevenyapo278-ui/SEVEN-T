@@ -104,6 +104,7 @@ router.get('/agent/:agentId', authenticateToken, async (req, res) => {
         const conversations = await db.all(`
             SELECT c.*,
                    (SELECT content FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) as last_message,
+                   (SELECT message_type FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) as last_message_type,
                    (SELECT COUNT(*) FROM messages WHERE conversation_id = c.id) as message_count
             FROM conversations c
             WHERE c.agent_id = ?

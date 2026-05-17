@@ -268,7 +268,8 @@ export default function Conversations() {
         // Prepend new conversation to the list
         const newConv = {
           ...metadata,
-          last_message: message?.content || '',
+          last_message: message?.message_type === 'order' ? '🛒 Commande via le catalogue' : message?.content || '',
+          last_message_type: message?.message_type,
           last_message_at: message?.created_at || new Date().toISOString(),
           unread_messages_count: message?.role === 'user' ? 1 : 0
         }
@@ -743,12 +744,12 @@ function ConversationRow({ conv, isDark, bulkMode, isSelected, onToggle, onToggl
           <h3 className={`font-semibold truncate ${isDark ? 'text-gray-100' : 'text-gray-900'}`}>{getDisplayName(conv)}</h3>
           <span className="text-[10px] text-zinc-500">{getTimeAgo(conv.last_message_at)}</span>
         </div>
-        {conv.last_message?.startsWith('[Commande]') || conv.last_message === '🛒 Commande via le catalogue' ? (
+        {conv.last_message_type === 'order' || conv.last_message?.startsWith('[Commande]') || conv.last_message === '🛒 Commande via le catalogue' ? (
           <p className="text-sm text-[#128C7E] truncate flex items-center gap-1 font-medium">
             <ShoppingCart className="size-3.5 flex-shrink-0" />
             Commande via le catalogue
           </p>
-        ) : conv.last_message?.startsWith('📊') || conv.last_message?.startsWith('[Sondage]') ? (
+        ) : conv.last_message_type === 'poll' || conv.last_message?.startsWith('📊') || conv.last_message?.startsWith('[Sondage]') ? (
           <p className={`text-sm truncate flex items-center gap-1 font-medium ${isDark ? 'text-blue-400' : 'text-blue-500'}`}>
             <span className="text-sm">📊</span> Sondage envoyé
           </p>
