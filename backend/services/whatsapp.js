@@ -1072,13 +1072,9 @@ class WhatsAppManager {
             // Get or create conversation (needed to fallback to saved push_name for display name)
             const normSender = normalizeJid(sender);
             let conversation = await db.get('SELECT * FROM conversations WHERE agent_id = ? AND (contact_jid = ? OR contact_jid = ?)', agentId, sender, normSender);
-            // Name priority: 1) saved in phone (store), 2) pushName from message or notify from store or saved push_name, 3) number
-            let contactName = whatsappContactName || pushName || notifyFromStore || contactNumber;
-            if (conversation && (contactName === contactNumber || !contactName)) {
-                if (conversation.push_name) contactName = conversation.push_name;
-                else if (conversation.notify_name) contactName = conversation.notify_name;
-            }
-            console.log(`[WhatsApp] Message from ${contactName} (pushName: ${pushName || 'none'}, notify: ${notifyFromStore || 'none'}, saved: ${whatsappContactName || 'none'}): ${messageText.substring(0, 50)}...`);
+            // Name priority: 1) saved in phone (store.name or DB saved_contact_name), 2) pushName from message or notify from store or saved push_name/notify_name, 3) number
+            let contactName = savedContact?.name || conversation?.saved_contact_name || pushName || notifyFromStore || conversation?.push_name || conversation?.notify_name || contactNumber;
+            console.log(`[WhatsApp] Message from ${contactName} (pushName: ${pushName || 'none'}, notify: ${notifyFromStore || 'none'}, saved: ${savedContact?.name || conversation?.saved_contact_name || 'none'}): ${messageText.substring(0, 50)}...`);
 
             const createdAt = message.messageTimestamp
                 ? new Date(Number(message.messageTimestamp) * 1000).toISOString()
@@ -1194,12 +1190,21 @@ class WhatsAppManager {
                             }
                         }
                     }
-                    const nameFromStore = c?.name || c?.notify || c?.verifiedName;
-                    if (!nameFromStore || nameFromStore === contactNumberForDeferred) return;
-                    const conv = await db.get('SELECT id, contact_name FROM conversations WHERE id = ?', convIdForDeferred);
-                    if (!conv || (conv.contact_name && conv.contact_name !== contactNumberForDeferred)) return;
-                    await db.run('UPDATE conversations SET contact_name = ?, push_name = ?, notify_name = ? WHERE id = ?', nameFromStore, c.notify || nameFromStore, c.notify || nameFromStore, convIdForDeferred);
-                    console.log(`[WhatsApp] Deferred name update for conversation ${convIdForDeferred}: ${nameFromStore}`);
+                    const savedName = c?.name;
+                    const notifyName = c?.notify || c?.verifiedName;
+                    const conv = await db.get('SELECT id, contact_name, saved_contact_name FROM conversations WHERE id = ?', convIdForDeferred);
+                    if (!conv) return;
+
+                    if (savedName && savedName !== contactNumberForDeferred) {
+                        await db.run('UPDATE conversations SET saved_contact_name = ?, contact_name = ? WHERE id = ?', savedName, savedName, convIdForDeferred);
+                        console.log(`[WhatsApp] Deferred saved name update for conversation ${convIdForDeferred}: ${savedName}`);
+                    } else if (notifyName) {
+                        await db.run('UPDATE conversations SET push_name = ?, notify_name = ? WHERE id = ?', notifyName, notifyName, convIdForDeferred);
+                        if (!conv.saved_contact_name && (!conv.contact_name || conv.contact_name === contactNumberForDeferred)) {
+                            await db.run('UPDATE conversations SET contact_name = ? WHERE id = ?', notifyName, convIdForDeferred);
+                            console.log(`[WhatsApp] Deferred notify name update for conversation ${convIdForDeferred}: ${notifyName}`);
+                        }
+                    }
                 } catch (e) {
                     // ignore
                 }
@@ -3196,7 +3201,8 @@ class WhatsAppManager {
             `, agentId, lid, normalized, displayPhone || normalized.split('@')[0], phoneDigits);
 
             if (conv) {
-                await db.run('UPDATE conversations SET contact_name = ?, contact_number = ? WHERE id = ?', name, displayPhone || normalized.split('@')[0], conv.id);
+                const newContactName = conv.saved_contact_name || name || conv.contact_name;
+                await db.run('UPDATE conversations SET contact_name = ?, contact_number = ? WHERE id = ?', newContactName, displayPhone || normalized.split('@')[0], conv.id);
             } else {
                 const conversationId = `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
                 await db.run(`
@@ -4164,21 +4170,14 @@ class WhatsAppManager {
             const updates = [];
             const values = [];
             const currentName = conversation.contact_name;
-            const needContactName = !currentName || currentName === contactNumber;
 
             if (savedName && savedName !== contactNumber) {
-                updates.push('saved_contact_name = ?');
-                values.push(savedName);
-                if (needContactName) {
-                    updates.push('contact_name = ?');
-                    values.push(savedName);
-                }
-            }
-
-            if (notifyName) {
+                updates.push('saved_contact_name = ?', 'contact_name = ?');
+                values.push(savedName, savedName);
+            } else if (notifyName) {
                 updates.push('notify_name = ?', 'push_name = ?');
                 values.push(notifyName, notifyName);
-                if (needContactName && !(savedName && savedName !== contactNumber)) {
+                if (!conversation.saved_contact_name && (!currentName || currentName === contactNumber)) {
                     updates.push('contact_name = ?');
                     values.push(notifyName);
                 }
