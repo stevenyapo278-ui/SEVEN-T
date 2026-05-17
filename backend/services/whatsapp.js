@@ -1347,6 +1347,20 @@ class WhatsAppManager {
                 } catch (e) {
                     console.warn('[WhatsApp] Failed to save image for conversation:', e.message);
                 }
+            } else if (message.message?.videoMessage) {
+                try {
+                    const buffer = await downloadMediaMessage(message, 'buffer', {});
+                    const mime = message.message.videoMessage?.mimetype || 'video/mp4';
+                    const ext = mime.includes('webm') ? '.webm' : '.mp4';
+                    const uploadsDir = join(__dirname, '..', '..', 'uploads', 'messages');
+                    if (!existsSync(uploadsDir)) mkdirSync(uploadsDir, { recursive: true });
+                    const filename = `${inMsgId}${ext}`;
+                    writeFileSync(join(uploadsDir, filename), buffer);
+                    mediaUrl = filename;
+                    messageType = 'video';
+                } catch (e) {
+                    console.warn('[WhatsApp] Failed to save video for conversation:', e.message);
+                }
             } else if (message.message?.audioMessage) {
                 try {
                     const buffer = await downloadMediaMessage(message, 'buffer', {});
@@ -3992,6 +4006,82 @@ class WhatsAppManager {
         }, agent.user_id);
 
         return { success: true, messageId: msgId, whatsappId: result.key.id };
+    }
+
+    /**
+     * Send an image or video message and save to conversation
+     */
+    async sendMediaAndSave(toolId, conversationId, filePath, { caption = '', mimetype = '', messageType = 'image' } = {}) {
+        const sock = this.connections.get(toolId);
+        const agent = await this.getAgentByToolId(toolId);
+        if (!sock) {
+            throw new Error('WhatsApp non connecté');
+        }
+        if (!agent) {
+            throw new Error('Aucun agent assigné à cet outil');
+        }
+
+        // Get conversation
+        const conversation = await db.get('SELECT * FROM conversations WHERE id = ? AND agent_id = ?', conversationId, agent.id);
+        if (!conversation) {
+            throw new Error('Conversation non trouvée');
+        }
+
+        const recipientJid = resolveJidForSend(conversation) || resolveConversationJid(conversation);
+        if (!recipientJid) {
+            throw new Error('Contact JID invalide');
+        }
+
+        const msgId = uuidv4();
+        const uploadsDir = join(__dirname, '..', '..', 'uploads', 'messages');
+        if (!existsSync(uploadsDir)) mkdirSync(uploadsDir, { recursive: true });
+
+        const rawBuffer = readFileSync(filePath);
+        const ext = mimetype.includes('video') || messageType === 'video' ? '.mp4' : (mimetype.includes('png') ? '.png' : '.jpg');
+        const finalFilename = `${msgId}${ext}`;
+        const destPath = join(uploadsDir, finalFilename);
+        writeFileSync(destPath, rawBuffer);
+
+        // Send to WhatsApp
+        let result;
+        if (messageType === 'video' || mimetype.includes('video')) {
+            result = await sock.sendMessage(recipientJid, { 
+                video: rawBuffer, 
+                caption: caption || '',
+                mimetype: mimetype || 'video/mp4'
+            });
+        } else {
+            result = await sock.sendMessage(recipientJid, { 
+                image: rawBuffer, 
+                caption: caption || '',
+                mimetype: mimetype || 'image/jpeg'
+            });
+        }
+
+        const finalMediaUrl = finalFilename;
+        const contentText = caption ? caption : (messageType === 'video' ? '[Vidéo]' : '[Image]');
+
+        await db.run(`
+            INSERT INTO messages (id, conversation_id, role, content, whatsapp_id, message_type, media_url, sender_type, created_at)
+            VALUES (?, ?, 'assistant', ?, ?, ?, ?, 'human', ?)
+        `, msgId, conversationId, contentText, result?.key?.id || null, messageType, finalMediaUrl, new Date().toISOString());
+
+        await db.run('UPDATE conversations SET last_message_at = CURRENT_TIMESTAMP, human_takeover = 1 WHERE id = ?', conversationId);
+
+        // Notify frontend
+        void notifyConversationUpdate(conversationId, {
+            id: msgId,
+            conversation_id: conversationId,
+            role: 'assistant',
+            content: contentText,
+            media_url: finalMediaUrl,
+            whatsapp_id: result?.key?.id || null,
+            message_type: messageType,
+            sender_type: 'human',
+            created_at: new Date().toISOString()
+        }, agent.user_id);
+
+        return { success: true, messageId: msgId, whatsappId: result?.key?.id };
     }
 
 

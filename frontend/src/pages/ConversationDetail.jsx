@@ -8,7 +8,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { useTheme } from '../contexts/ThemeContext'
 import { useConversationSocket } from '../hooks/useConversationSocket'
 import Breadcrumbs from '../components/Breadcrumbs'
-import { ArrowLeft, User, Bot, Phone, Calendar, Send, RefreshCw, Loader2, Edit2, Check, X, UserCircle, UserCheck, Sparkles, FileDown, Trash2, Square, CheckSquare, ShoppingCart, Package, Play, Pause, Volume2, Mic, Download } from 'lucide-react'
+import { ArrowLeft, User, Bot, Phone, Calendar, Send, RefreshCw, Loader2, Edit2, Check, X, UserCircle, UserCheck, Sparkles, FileDown, Trash2, Square, CheckSquare, ShoppingCart, Package, Play, Pause, Volume2, Mic, Download, Paperclip, Image } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 // Cache for profile pictures (shared across all ProfileAvatar instances)
@@ -91,13 +91,17 @@ function OrderMessageCard({ content, isDark }) {
 }
 
 // Message image: fetch with auth and display (for user-sent images)
-function MessageImage({ conversationId, messageId }) {
+function MessageImage({ conversationId, messageId, tempMediaUrl }) {
   const [src, setSrc] = useState(null)
   const [error, setError] = useState(false)
   const blobUrlRef = useRef(null)
 
   useEffect(() => {
-    if (!conversationId || !messageId) return
+    if (tempMediaUrl && tempMediaUrl.startsWith('blob:')) {
+      setSrc(tempMediaUrl)
+      return
+    }
+    if (!conversationId || !messageId || messageId.startsWith('temp-')) return
     setError(false)
     setSrc(null)
     api.get(`/conversations/${conversationId}/messages/${messageId}/media`, { responseType: 'blob' })
@@ -114,14 +118,55 @@ function MessageImage({ conversationId, messageId }) {
         blobUrlRef.current = null
       }
     }
-  }, [conversationId, messageId])
+  }, [conversationId, messageId, tempMediaUrl])
 
   if (error) return <span className="text-xs text-gray-500">[Image non disponible]</span>
   if (!src) return <span className="text-xs text-gray-500">Chargement...</span>
   return (
     <img
       src={src}
-      alt="Image reçue"
+      alt="Image"
+      className="rounded-lg max-w-full max-h-64 object-contain my-1"
+    />
+  )
+}
+
+// Message video: fetch with auth and display
+function MessageVideo({ conversationId, messageId, tempMediaUrl }) {
+  const [src, setSrc] = useState(null)
+  const [error, setError] = useState(false)
+  const blobUrlRef = useRef(null)
+
+  useEffect(() => {
+    if (tempMediaUrl && tempMediaUrl.startsWith('blob:')) {
+      setSrc(tempMediaUrl)
+      return
+    }
+    if (!conversationId || !messageId || messageId.startsWith('temp-')) return
+    setError(false)
+    setSrc(null)
+    api.get(`/conversations/${conversationId}/messages/${messageId}/media`, { responseType: 'blob' })
+      .then((res) => {
+        if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current)
+        const url = URL.createObjectURL(res.data)
+        blobUrlRef.current = url
+        setSrc(url)
+      })
+      .catch(() => setError(true))
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current)
+        blobUrlRef.current = null
+      }
+    }
+  }, [conversationId, messageId, tempMediaUrl])
+
+  if (error) return <span className="text-xs text-gray-500">[Vidéo non disponible]</span>
+  if (!src) return <span className="text-xs text-gray-500">Chargement de la vidéo...</span>
+  return (
+    <video
+      src={src}
+      controls
       className="rounded-lg max-w-full max-h-64 object-contain my-1"
     />
   )
@@ -595,6 +640,11 @@ export default function ConversationDetail() {
   const audioChunksRef = useRef([])
   const recordingIntervalRef = useRef(null)
 
+  // Media attachment states
+  const [selectedMedia, setSelectedMedia] = useState(null)
+  const [mediaPreviewUrl, setMediaPreviewUrl] = useState(null)
+  const fileInputRef = useRef(null)
+
   const messagesEndRef = useRef(null)
   const pollIntervalRef = useRef(null)
   const nameInputRef = useRef(null)
@@ -778,9 +828,78 @@ export default function ConversationDetail() {
     }
   }
 
+  const handleFileSelect = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (file.size > 50 * 1024 * 1024) {
+      toast.error('Le fichier ne doit pas dépasser 50 Mo')
+      return
+    }
+    setSelectedMedia(file)
+    setMediaPreviewUrl(URL.createObjectURL(file))
+  }
+
+  const cancelSelectedMedia = () => {
+    setSelectedMedia(null)
+    if (mediaPreviewUrl) {
+      URL.revokeObjectURL(mediaPreviewUrl)
+      setMediaPreviewUrl(null)
+    }
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  const handleSendMedia = async (file, captionText) => {
+    if (!conversation) return
+    setSending(true)
+    const formData = new FormData()
+    formData.append('media', file)
+    if (captionText) formData.append('caption', captionText)
+
+    const isVideo = file.type.includes('video')
+    const messageType = isVideo ? 'video' : 'image'
+
+    // Optimistic update
+    const tempId = `temp-${Date.now()}`
+    const tempMessage = {
+      id: tempId,
+      role: 'assistant',
+      content: captionText || (isVideo ? '[Vidéo]' : '[Image]'),
+      message_type: messageType,
+      media_url: mediaPreviewUrl, // temporary local blob URL
+      created_at: new Date().toISOString(),
+      sending: true
+    }
+    setMessages(prev => [...prev, tempMessage])
+    setInput('')
+    cancelSelectedMedia()
+
+    try {
+      const result = await api.post(`/conversations/${id}/send-media`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      })
+      
+      setMessages(prev => prev.map(m => 
+        m.id === tempId 
+          ? { ...m, id: result.data?.messageId || tempId, media_url: result.data?.media_url || m.media_url, sending: false }
+          : m
+      ))
+      toast.success('Média envoyé')
+    } catch (error) {
+      setMessages(prev => prev.filter(m => m.id !== tempId))
+      toast.error(error.response?.data?.error || "Erreur lors de l'envoi du média")
+    } finally {
+      setSending(false)
+    }
+  }
+
   const handleSendMessage = async (e) => {
     e.preventDefault()
-    if (!input.trim() || sending || !conversation) return
+    if ((!input.trim() && !selectedMedia) || sending || !conversation) return
+
+    if (selectedMedia) {
+      await handleSendMedia(selectedMedia, input.trim())
+      return
+    }
 
     const messageText = input.trim()
     setInput('')
@@ -1339,7 +1458,7 @@ export default function ConversationDetail() {
                           </div>
                         )}
 
-                        {(message.media_url || message.message_type === 'audio' || message.message_type === 'image' || message.content === '[Audio]' || message.content === '[Image]') && message.role === 'user' ? (
+                        {(message.media_url || message.message_type === 'audio' || message.message_type === 'image' || message.message_type === 'video' || message.content === '[Audio]' || message.content === '[Image]' || message.content === '[Vidéo]') && message.role === 'user' ? (
                           <div className="mb-2">
                             {(message.message_type === 'audio' || message.content === '[Audio]') ? (
                               <MessageAudio 
@@ -1348,11 +1467,13 @@ export default function ConversationDetail() {
                                 isDark={isDark} 
                                 isAssistant={message.role === 'assistant'} 
                               />
-                            ) : message.message_type === 'image' ? (
-                              <MessageImage conversationId={id} messageId={message.id} />
+                            ) : message.message_type === 'image' || message.content === '[Image]' ? (
+                              <MessageImage conversationId={id} messageId={message.id} tempMediaUrl={message.media_url?.startsWith('blob:') ? message.media_url : null} />
+                            ) : message.message_type === 'video' || message.content === '[Vidéo]' ? (
+                              <MessageVideo conversationId={id} messageId={message.id} tempMediaUrl={message.media_url?.startsWith('blob:') ? message.media_url : null} />
                             ) : null}
                           </div>
-                        ) : (message.role === 'assistant' && (message.media_url || message.message_type === 'audio' || message.message_type === 'image' || message.content?.includes('/api/products/image/') || message.content === '[Audio]' || message.content === '[Image]')) ? (
+                        ) : (message.role === 'assistant' && (message.media_url || message.message_type === 'audio' || message.message_type === 'image' || message.message_type === 'video' || message.content?.includes('/api/products/image/') || message.content === '[Audio]' || message.content === '[Image]' || message.content === '[Vidéo]')) ? (
                           <div className="mb-2">
                             {(message.message_type === 'audio' || message.content === '[Audio]') ? (
                               <MessageAudio 
@@ -1361,8 +1482,16 @@ export default function ConversationDetail() {
                                 isDark={isDark} 
                                 isAssistant={true} 
                               />
-                            ) : (message.message_type === 'image' || message.content?.includes('/api/products/image/')) ? (
-                              <AssistantMessageImage mediaUrl={message.media_url || message.content?.match(/\/api\/products\/image\/[a-zA-Z0-9-]+\.(jpg|jpeg|png|webp|gif)/)?.[0]} />
+                            ) : message.message_type === 'image' || message.content === '[Image]' ? (
+                              message.media_url ? (
+                                <MessageImage conversationId={id} messageId={message.id} tempMediaUrl={message.media_url?.startsWith('blob:') ? message.media_url : null} />
+                              ) : (
+                                <AssistantMessageImage mediaUrl={message.content?.match(/\/api\/products\/image\/[a-zA-Z0-9-]+\.(jpg|jpeg|png|webp|gif)/)?.[0]} />
+                              )
+                            ) : message.message_type === 'video' || message.content === '[Vidéo]' ? (
+                              <MessageVideo conversationId={id} messageId={message.id} tempMediaUrl={message.media_url?.startsWith('blob:') ? message.media_url : null} />
+                            ) : (message.content?.includes('/api/products/image/')) ? (
+                              <AssistantMessageImage mediaUrl={message.content?.match(/\/api\/products\/image\/[a-zA-Z0-9-]+\.(jpg|jpeg|png|webp|gif)/)?.[0]} />
                             ) : null}
                           </div>
                         ) : null}
@@ -1429,7 +1558,40 @@ export default function ConversationDetail() {
 
         {/* Message Input - Unified Style */}
         <div className={`p-4 border-t ${isDark ? 'bg-space-900 border-space-700/50' : 'bg-white border-gray-100'}`}>
+          {selectedMedia && (
+            <div className={`max-w-4xl mx-auto mb-3 p-3 rounded-2xl flex items-center gap-4 border ${
+              isDark ? 'bg-space-800 border-space-700' : 'bg-gray-50 border-gray-200'
+            }`}>
+              {selectedMedia.type.includes('video') ? (
+                <video src={mediaPreviewUrl} className="w-16 h-16 object-cover rounded-xl bg-black" />
+              ) : (
+                <img src={mediaPreviewUrl} alt="Preview" className="w-16 h-16 object-cover rounded-xl" />
+              )}
+              <div className="flex-1 min-w-0">
+                <p className={`text-sm font-semibold truncate ${isDark ? 'text-white' : 'text-gray-900'}`}>{selectedMedia.name}</p>
+                <p className="text-xs text-gray-500">{(selectedMedia.size / (1024 * 1024)).toFixed(2)} Mo</p>
+              </div>
+              <button
+                type="button"
+                onClick={cancelSelectedMedia}
+                className={`p-2 rounded-xl transition-all hover:scale-110 active:scale-95 ${
+                  isDark ? 'text-gray-400 hover:text-red-400 hover:bg-space-700' : 'text-gray-500 hover:text-red-500 hover:bg-gray-200'
+                }`}
+                title="Annuler le média"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          )}
+
           <form onSubmit={handleSendMessage} className="max-w-4xl mx-auto flex items-end gap-3">
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              onChange={handleFileSelect} 
+              accept="image/*,video/*" 
+              className="hidden" 
+            />
             <div className="flex-1 relative flex items-center gap-2">
               {!isRecording ? (
                 <>
@@ -1444,13 +1606,23 @@ export default function ConversationDetail() {
                           handleSendMessage(e)
                         }
                       }}
-                      placeholder="Écrire un message..."
-                      className={`w-full py-3 px-4 pr-12 rounded-2xl border resize-none transition-all focus:ring-2 focus:ring-gold-500/20 max-h-32 scrollbar-hide ${
+                      placeholder={selectedMedia ? "Ajouter une légende..." : "Écrire un message..."}
+                      className={`w-full py-3 px-4 pr-20 rounded-2xl border resize-none transition-all focus:ring-2 focus:ring-gold-500/20 max-h-32 scrollbar-hide ${
                         isDark 
                           ? 'bg-space-800 border-space-700 text-white placeholder-gray-500' 
                           : 'bg-gray-50 border-gray-200 text-gray-900 placeholder-gray-400'
                       }`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`absolute right-10 bottom-2 p-2 rounded-xl transition-all hover:scale-110 active:scale-95 ${
+                        isDark ? 'text-gray-400 hover:text-gold-400' : 'text-gray-400 hover:text-gold-500'
+                      }`}
+                      title="Joindre une image ou une vidéo"
+                    >
+                      <Paperclip className="w-5 h-5" />
+                    </button>
                     <button
                       type="button"
                       onClick={startRecording}
@@ -1465,7 +1637,7 @@ export default function ConversationDetail() {
                   
                   <button
                     type="submit"
-                    disabled={!input.trim() || sending}
+                    disabled={(!input.trim() && !selectedMedia) || sending}
                     className={`p-3.5 rounded-2xl flex items-center justify-center transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg ${
                       isDark
                         ? 'bg-gold-500 text-space-950 hover:bg-gold-400 shadow-gold-500/10'

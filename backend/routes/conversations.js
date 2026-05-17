@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { normalizeJid, normalizeIvorianPhone } from '../utils/whatsappUtils.js';
 import { fileURLToPath } from 'url';
 import { dirname, join, extname, resolve } from 'path';
-import { existsSync } from 'fs';
+import { existsSync, unlinkSync, mkdirSync } from 'fs';
+import multer from 'multer';
 import db from '../database/init.js';
 import { authenticateToken } from '../middleware/auth.js';
 import { getPlan, hasModule, hasModuleForUser } from '../config/plans.js';
@@ -20,6 +21,22 @@ import { generateConversationPdf } from '../services/conversationPdfExport.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const router = Router();
+
+// Configure multer for media uploads
+const mediaUploadDir = join(__dirname, '..', '..', 'uploads', 'temp');
+if (!existsSync(mediaUploadDir)) {
+    mkdirSync(mediaUploadDir, { recursive: true });
+}
+const mediaUpload = multer({
+    storage: multer.diskStorage({
+        destination: (req, file, cb) => cb(null, mediaUploadDir),
+        filename: (req, file, cb) => {
+            const ext = extname(file.originalname) || '.tmp';
+            cb(null, `media_${Date.now()}_${Math.round(Math.random() * 1E9)}${ext}`);
+        }
+    }),
+    limits: { fileSize: 50 * 1024 * 1024 } // 50 MB max
+});
 
 // Get distinct imported contacts (from conversations)
 // Must be before any "/:id" routes
@@ -196,6 +213,8 @@ router.get('/:convId/messages/:msgId/media', authenticateToken, async (req, res)
             }
         } else if (msg.message_type === 'image') {
             contentType = ext === '.png' ? 'image/png' : 'image/jpeg';
+        } else if (msg.message_type === 'video') {
+            contentType = ext === '.webm' ? 'video/webm' : 'video/mp4';
         }
         if (contentType) {
             res.setHeader('Content-Type', contentType);
@@ -787,6 +806,63 @@ router.post('/:id/send', authenticateToken, async (req, res) => {
         });
     } catch (error) {
         console.error('Send message error:', error);
+        res.status(500).json({ error: error.message || 'Erreur serveur' });
+    }
+});
+
+// Send media (image/video) from the platform (human intervention)
+router.post('/:id/send-media', authenticateToken, mediaUpload.single('media'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'Fichier média requis' });
+        }
+
+        const { caption } = req.body;
+
+        const conversation = await db.get(`
+            SELECT c.*, a.id as agent_id, a.tool_id FROM conversations c
+            JOIN agents a ON c.agent_id = a.id
+            WHERE c.id = ? AND a.user_id = ?
+        `, req.params.id, req.user.ownerId);
+
+        if (!conversation) {
+            try { unlinkSync(req.file.path); } catch (e) {}
+            return res.status(404).json({ error: 'Conversation non trouvée' });
+        }
+
+        if (!conversation.tool_id) {
+            try { unlinkSync(req.file.path); } catch (e) {}
+            return res.status(400).json({ error: 'Aucun outil WhatsApp assigné à cet agent' });
+        }
+
+        const { default: whatsappService } = await import('../services/whatsapp.js');
+
+        const mimeType = req.file.mimetype || '';
+        const messageType = mimeType.includes('video') ? 'video' : 'image';
+
+        const result = await whatsappService.sendMediaAndSave(
+            conversation.tool_id,
+            req.params.id,
+            req.file.path,
+            {
+                caption: caption || '',
+                mimetype: mimeType,
+                messageType
+            }
+        );
+
+        // Cleanup temp upload file
+        try { unlinkSync(req.file.path); } catch (e) {}
+
+        res.json({
+            message: 'Média envoyé',
+            ...result
+        });
+    } catch (error) {
+        console.error('Send media error:', error);
+        if (req.file && existsSync(req.file.path)) {
+            try { unlinkSync(req.file.path); } catch (e) {}
+        }
         res.status(500).json({ error: error.message || 'Erreur serveur' });
     }
 });
