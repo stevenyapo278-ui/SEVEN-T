@@ -158,7 +158,7 @@ export const Footer = () => {
         {/* Bottom Bar */}
         <div className="mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
-            <span>© {new Date().getFullYear()} SEVEN T.</span>
+            <span>© {new Date().getFullYear()} SEVEN T par vendoprone.africa SARL.</span>
             <span className="w-1 h-1 rounded-full bg-zinc-700" />
             <span>Tous droits réservés.</span>
           </div>
