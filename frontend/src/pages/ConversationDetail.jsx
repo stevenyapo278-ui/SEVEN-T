@@ -664,6 +664,11 @@ export default function ConversationDetail() {
           if (prev.some(m => m.id === message.id || (m.whatsapp_id === message.whatsapp_id && message.whatsapp_id))) {
              return prev
           }
+          // If there is a pending optimistic message with the same content, replace it with the real message!
+          const pendingMatch = prev.find(m => m.sending && m.content === message.content)
+          if (pendingMatch) {
+             return prev.map(m => m.id === pendingMatch.id ? { ...message, sending: false } : m)
+          }
           const merged = [...prev, message]
           merged.sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
           return merged
