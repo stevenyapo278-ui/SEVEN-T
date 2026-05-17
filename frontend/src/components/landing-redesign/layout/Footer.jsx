@@ -44,13 +44,15 @@ export const Footer = () => {
             
             <div className="flex gap-4">
               {[
-                { icon: <Instagram className="w-4 h-4" />, href: "#" },
-                { icon: <Facebook className="w-4 h-4" />, href: "#" },
-                { icon: <MessageSquare className="w-4 h-4" />, href: "#" },
+                { icon: <Instagram className="w-4 h-4" />, href: "https://instagram.com/sevent.ai", target: "_blank" },
+                { icon: <Facebook className="w-4 h-4" />, href: "https://facebook.com/sevent.ai", target: "_blank" },
+                { icon: <MessageSquare className="w-4 h-4" />, href: "https://wa.me/2250705198019", target: "_blank" },
               ].map((social, i) => (
                 <a 
                   key={i} 
                   href={social.href}
+                  target={social.target || "_self"}
+                  rel={social.target === "_blank" ? "noopener noreferrer" : undefined}
                   className="group relative w-10 h-10 rounded-xl bg-zinc-900/50 border border-white/5 flex items-center justify-center text-zinc-400 hover:text-amber-400 hover:border-amber-500/30 transition-all duration-300"
                 >
                   <div className="absolute inset-0 bg-amber-500/10 rounded-xl opacity-0 group-hover:opacity-100 blur-md transition-opacity duration-300" />
@@ -68,12 +70,25 @@ export const Footer = () => {
                 Produit
               </h4>
               <ul className="space-y-4">
-                {["Modules", "Fonctionnalités", "Tarifs", "Démo", "API"].map((item) => (
-                  <li key={item}>
-                    <a href={`#${item.toLowerCase()}`} className="text-sm font-medium text-zinc-400 hover:text-white transition-colors flex items-center group w-fit">
-                      {item}
-                      <ArrowUpRight className="w-3 h-3 ml-1 opacity-0 -translate-x-2 translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 text-amber-400" />
-                    </a>
+                {[
+                  { name: "Modules", href: "#ecosystem" },
+                  { name: "Fonctionnalités", href: "#features" },
+                  { name: "Tarifs", href: "#pricing" },
+                  { name: "Démo", href: "#demo" },
+                  { name: "API", to: "/dashboard/docs" },
+                ].map((item) => (
+                  <li key={item.name}>
+                    {item.to ? (
+                      <Link to={item.to} className="text-sm font-medium text-zinc-400 hover:text-white transition-colors flex items-center group w-fit">
+                        {item.name}
+                        <ArrowUpRight className="w-3 h-3 ml-1 opacity-0 -translate-x-2 translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 text-amber-400" />
+                      </Link>
+                    ) : (
+                      <a href={item.href} className="text-sm font-medium text-zinc-400 hover:text-white transition-colors flex items-center group w-fit">
+                        {item.name}
+                        <ArrowUpRight className="w-3 h-3 ml-1 opacity-0 -translate-x-2 translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 text-amber-400" />
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -85,12 +100,25 @@ export const Footer = () => {
                 Légal
               </h4>
               <ul className="space-y-4">
-                {["À propos", "Blog", "Conditions", "Confidentialité", "Sécurité"].map((item) => (
-                  <li key={item}>
-                    <Link to="#" className="text-sm font-medium text-zinc-400 hover:text-white transition-colors flex items-center group w-fit">
-                      {item}
-                      <ArrowUpRight className="w-3 h-3 ml-1 opacity-0 -translate-x-2 translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 text-amber-400" />
-                    </Link>
+                {[
+                  { name: "À propos", to: "/legal?tab=legal" },
+                  { name: "Blog", href: "https://seven-t.com/blog", target: "_blank" },
+                  { name: "Conditions", to: "/legal?tab=terms" },
+                  { name: "Confidentialité", to: "/legal?tab=privacy" },
+                  { name: "Sécurité", to: "/legal?tab=rgpd" },
+                ].map((item) => (
+                  <li key={item.name}>
+                    {item.to ? (
+                      <Link to={item.to} className="text-sm font-medium text-zinc-400 hover:text-white transition-colors flex items-center group w-fit">
+                        {item.name}
+                        <ArrowUpRight className="w-3 h-3 ml-1 opacity-0 -translate-x-2 translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 text-amber-400" />
+                      </Link>
+                    ) : (
+                      <a href={item.href} target={item.target || "_self"} rel={item.target === "_blank" ? "noopener noreferrer" : undefined} className="text-sm font-medium text-zinc-400 hover:text-white transition-colors flex items-center group w-fit">
+                        {item.name}
+                        <ArrowUpRight className="w-3 h-3 ml-1 opacity-0 -translate-x-2 translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 text-amber-400" />
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
