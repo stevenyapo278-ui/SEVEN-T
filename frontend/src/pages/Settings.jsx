@@ -454,8 +454,9 @@ export default function Settings() {
         const isExpired = user?.plan === 'free_expired' || (user?.subscription_end_date && new Date(user.subscription_end_date) < new Date())
         const isFree = !user?.plan || user?.plan === 'free' || user?.plan === 'free_expired'
         const endDate = user?.subscription_end_date ? new Date(user.subscription_end_date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }) : null
-        const statusLabel = user?.subscription_status === 'active' && !isExpired ? 'Actif' : isExpired ? 'Expiré' : 'Inactif'
-        const statusColor = user?.subscription_status === 'active' && !isExpired ? 'text-green-400 bg-green-400/10' : 'text-red-400 bg-red-400/10'
+        const isActiveOrTrial = (user?.subscription_status === 'active' || user?.subscription_status === 'trialing' || user?.plan === 'free') && !isExpired
+        const statusLabel = isActiveOrTrial ? (user?.subscription_status === 'trialing' ? 'Essai Actif' : 'Actif') : isExpired ? 'Expiré' : 'Inactif'
+        const statusColor = isActiveOrTrial ? 'text-green-400 bg-green-400/10 border border-green-500/20' : 'text-red-400 bg-red-400/10 border border-red-500/20'
 
         return (
           <div className={`rounded-2xl border mb-6 overflow-hidden ${
