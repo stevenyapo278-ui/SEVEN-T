@@ -34,7 +34,9 @@ export function requireModule(moduleKey) {
                 
                 let ownerAllowed = false;
                 if (userCol && owner?.[userCol] !== null && owner?.[userCol] !== undefined) {
-                    ownerAllowed = owner[userCol] === 1 || owner[userCol] === true;
+                    const ownerPlanHas = owner ? await hasModule(owner.plan || 'free', moduleKey) : false;
+                    const ownerOverrideVal = owner[userCol] === 1 || owner[userCol] === true;
+                    ownerAllowed = ownerPlanHas || ownerOverrideVal;
                 } else {
                     ownerAllowed = owner ? await hasModule(owner.plan || 'free', moduleKey) : false;
                 }
@@ -43,10 +45,11 @@ export function requireModule(moduleKey) {
                 allowed = ownerAllowed && (userOverride === true);
             } else {
                 // For regular owners/admins
+                const planHas = await hasModule(planName, moduleKey);
                 if (userOverride !== undefined) {
-                    allowed = userOverride; // Explicit 0/false or 1/true overwrites plan
+                    allowed = planHas || userOverride; // Explicit 1/true grants access, but 0/false does not revoke plan features
                 } else {
-                    allowed = await hasModule(planName, moduleKey);
+                    allowed = planHas;
                 }
             }
 

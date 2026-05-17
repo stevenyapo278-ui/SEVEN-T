@@ -30,7 +30,7 @@ const FEATURES_BASELINE = {
     whatsapp_status: false,
     leads_management: true,
     deals_management: true,
-    campaigns: false,
+    campaigns: true,
     polls: false,
     models: []
 };
@@ -153,16 +153,24 @@ export const PLANS = {
             templates: 5
         },
         features: {
-            models: ['gemini-2.5-flash'],
-            availability_hours: false,
-            voice_responses: false,
-            payment_module: false,
-            next_best_action: false,
-            conversion_score: false,
-            daily_briefing: false,
-            sentiment_routing: false,
-            catalog_import: false,
-            human_handoff_alerts: false
+            models: ['gemini-1.5-flash', 'gemini-1.5-pro', 'gpt-4o-mini', 'gpt-4o'],
+            availability_hours: true,
+            voice_responses: true,
+            payment_module: true,
+            reports: true,
+            next_best_action: true,
+            conversion_score: true,
+            daily_briefing: true,
+            sentiment_routing: true,
+            catalog_import: true,
+            human_handoff_alerts: true,
+            analytics: true,
+            leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: true,
+            whatsapp_status: true,
+            polls: true
         }
     },
     free_expired: {
@@ -183,7 +191,7 @@ export const PLANS = {
             templates: 0
         },
         features: {
-            models: ['gemini-2.5-flash'],
+            models: ['gemini-1.5-flash'],
             availability_hours: false,
             voice_responses: false,
             payment_module: false,
@@ -213,17 +221,24 @@ export const PLANS = {
             templates: 15
         },
         features: {
-            models: ['gemini-2.5-flash', 'gpt-4o-mini'],
+            models: ['gemini-1.5-flash', 'gpt-4o-mini'],
             availability_hours: true,
             voice_responses: true,
             payment_module: false,
+            reports: false,
             next_best_action: false,
             conversion_score: false,
             daily_briefing: false,
             sentiment_routing: false,
             catalog_import: false,
             human_handoff_alerts: false,
-            leads_management: true
+            analytics: false,
+            leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: false,
+            whatsapp_status: false,
+            polls: false
         }
     },
     pro: {
@@ -244,18 +259,24 @@ export const PLANS = {
             templates: 50
         },
         features: {
-            models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gpt-4o-mini', 'gpt-4o'],
+            models: ['gemini-1.5-flash', 'gemini-1.5-pro', 'gpt-4o-mini', 'gpt-4o'],
             availability_hours: true,
             voice_responses: true,
             payment_module: true,
+            reports: true,
             next_best_action: true,
             conversion_score: true,
             daily_briefing: true,
             sentiment_routing: true,
             catalog_import: true,
-            human_handoff_alerts: true, analytics: true, flows: true,
+            human_handoff_alerts: true,
+            analytics: true,
+            leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: true,
             whatsapp_status: true,
-            leads_management: true
+            polls: true
         }
     },
     business: {
@@ -276,18 +297,24 @@ export const PLANS = {
             templates: 200
         },
         features: {
-            models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gpt-4o-mini', 'gpt-4o'],
+            models: ['gemini-1.5-flash', 'gemini-1.5-pro', 'gpt-4o-mini', 'gpt-4o'],
             availability_hours: true,
             voice_responses: true,
             payment_module: true,
+            reports: true,
             next_best_action: true,
             conversion_score: true,
             daily_briefing: true,
             sentiment_routing: true,
             catalog_import: true,
-            human_handoff_alerts: true, analytics: true, flows: true,
+            human_handoff_alerts: true,
+            analytics: true,
+            leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: true,
             whatsapp_status: true,
-            leads_management: true
+            polls: true
         }
     },
     enterprise: {
@@ -312,14 +339,20 @@ export const PLANS = {
             availability_hours: true,
             voice_responses: true,
             payment_module: true,
+            reports: true,
             next_best_action: true,
             conversion_score: true,
             daily_briefing: true,
             sentiment_routing: true,
             catalog_import: true,
-            human_handoff_alerts: true, analytics: true, flows: true,
+            human_handoff_alerts: true,
+            analytics: true,
+            leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: true,
             whatsapp_status: true,
-            leads_management: true
+            polls: true
         }
     }
 };

@@ -32,6 +32,11 @@ const ALL_FEATURE_KEYS = {
     catalog_import: false,
     human_handoff_alerts: false,
     analytics: false,
+    flows: false,
+    whatsapp_status: false,
+    leads_management: true,
+    deals_management: true,
+    campaigns: true,
     polls_module: false
 };
 

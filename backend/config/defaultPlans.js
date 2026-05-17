@@ -27,20 +27,24 @@ export const defaultPlans = [
             templates: 5
         }),
         features: JSON.stringify({
-            models: ['gemini-1.5-flash'],
-            availability_hours: false,
-            voice_responses: false,
-            payment_module: false,
-            reports: false,
-            next_best_action: false,
-            conversion_score: false,
-            daily_briefing: false,
-            sentiment_routing: false,
-            catalog_import: false,
-            human_handoff_alerts: false,
-            analytics: false,
-            leads_management: false,
-            polls: false
+            models: ['gemini-1.5-flash', 'gemini-1.5-pro', 'gpt-4o-mini', 'gpt-4o'],
+            availability_hours: true,
+            voice_responses: true,
+            payment_module: true,
+            reports: true,
+            next_best_action: true,
+            conversion_score: true,
+            daily_briefing: true,
+            sentiment_routing: true,
+            catalog_import: true,
+            human_handoff_alerts: true,
+            analytics: true,
+            leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: true,
+            whatsapp_status: true,
+            polls: true
         })
     },
     {
@@ -78,6 +82,10 @@ export const defaultPlans = [
             human_handoff_alerts: false,
             analytics: false,
             leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: false,
+            whatsapp_status: false,
             polls: false
         })
     },
@@ -117,6 +125,9 @@ export const defaultPlans = [
             human_handoff_alerts: true,
             analytics: true,
             leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: true,
             whatsapp_status: true,
             polls: true
         })
@@ -157,6 +168,9 @@ export const defaultPlans = [
             human_handoff_alerts: true,
             analytics: true,
             leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: true,
             whatsapp_status: true,
             polls: true
         })
@@ -197,6 +211,9 @@ export const defaultPlans = [
             human_handoff_alerts: true,
             analytics: true,
             leads_management: true,
+            deals_management: true,
+            campaigns: true,
+            flows: true,
             whatsapp_status: true,
             polls: true
         })
