@@ -350,6 +350,8 @@ io.on('connection', (socket) => {
         console.log(`[Socket] User ${socket.userId} joined owner room ${socket.ownerId}`);
     }
     
+    db.run('UPDATE users SET last_active = CURRENT_TIMESTAMP WHERE id = ?', socket.userId).catch(() => {});
+    
     socket.on('disconnect', () => {});
 });
 setIO(io);

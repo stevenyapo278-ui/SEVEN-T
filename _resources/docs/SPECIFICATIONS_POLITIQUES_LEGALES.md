@@ -1,4 +1,4 @@
-# Spécifications et Conception des Politiques Légales (SEVEN T)
+# Spécifications et Conception des Politiques Légales (SEVEN T) Ok
 
 Ce document formalise les spécifications, hypothèses et décisions de conception concernant la mise à jour du hub légal (`Legal.jsx`) de la plateforme SaaS SEVEN T.
 

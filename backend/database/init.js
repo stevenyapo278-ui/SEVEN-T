@@ -281,7 +281,8 @@ export async function initDatabase() {
             { name: 'industry', type: 'TEXT' },
             { name: 'job_title', type: 'TEXT' },
             { name: 'company_size', type: 'TEXT' },
-            { name: 'primary_goal', type: 'TEXT' }
+            { name: 'primary_goal', type: 'TEXT' },
+            { name: 'last_active', type: 'TIMESTAMP' }
         ];
 
         for (const col of columnsToUpdate) {

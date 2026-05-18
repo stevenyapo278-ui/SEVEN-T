@@ -66,6 +66,7 @@ export function authenticateToken(req, res, next) {
         // Important: Use ownerId for all resource filtering (agents, products, etc.)
         decoded.ownerId = decoded.parent_user_id || decoded.id;
         req.user = decoded;
+        db.run('UPDATE users SET last_active = CURRENT_TIMESTAMP WHERE id = ?', decoded.id).catch(() => {});
         next();
     } catch (error) {
         console.warn(`[Auth] Token validation failed for ${req.method} ${req.url}:`, error.message);
@@ -98,6 +99,7 @@ export async function authenticateAdmin(req, res, next) {
         }
 
         req.user = decoded;
+        db.run('UPDATE users SET last_active = CURRENT_TIMESTAMP WHERE id = ?', decoded.id).catch(() => {});
         next();
     } catch (error) {
         if (error.name === 'TokenExpiredError') {

@@ -210,9 +210,22 @@ export default function UsersContent({
                         <td className="px-4 py-3 text-gray-300">{user.messages_count}</td>
                         <td className="px-4 py-3 text-gray-400 text-sm">{formatDate(user.created_at)}</td>
                         <td className="px-4 py-3">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${user.is_active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
-                            {user.is_active ? 'Actif' : 'Inactif'}
-                          </span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${user.is_active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
+                              {user.is_active ? 'Actif' : 'Inactif'}
+                            </span>
+                            {user.is_online ? (
+                              <span className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" title="En ligne actuellement">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                En ligne
+                              </span>
+                            ) : (
+                              <span className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-space-700/50 text-gray-400 border border-space-700" title={`Dernière activité : ${user.last_active ? formatDate(user.last_active) : 'Inconnue'}`}>
+                                <span className="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                                Hors ligne
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-2">
@@ -302,7 +315,20 @@ export default function UsersContent({
                                               <UserCheck className="w-4 h-4" />
                                             </div>
                                             <div>
-                                              <div className="text-xs font-bold text-gray-200">{manager.name}</div>
+                                              <div className="flex items-center gap-2">
+                                                <div className="text-xs font-bold text-gray-200">{manager.name}</div>
+                                                {manager.is_online ? (
+                                                  <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" title="En ligne actuellement">
+                                                    <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse"></span>
+                                                    En ligne
+                                                  </span>
+                                                ) : (
+                                                  <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-space-700/50 text-gray-400 border border-space-700" title={`Dernière activité : ${manager.last_active ? formatDate(manager.last_active) : 'Inconnue'}`}>
+                                                    <span className="w-1 h-1 rounded-full bg-gray-500"></span>
+                                                    Hors ligne
+                                                  </span>
+                                                )}
+                                              </div>
                                               <div className="text-[10px] text-gray-500">{manager.email}</div>
                                             </div>
                                           </div>
@@ -352,13 +378,14 @@ export default function UsersContent({
           owner={teamModal.owner} 
           onClose={() => setTeamModal({ open: false, owner: null })}
           onEdit={onEdit} 
+          formatDate={formatDate}
         />
       )}
     </div>
   )
 }
 
-function ManagersModal({ owner, onClose, onEdit }) {
+function ManagersModal({ owner, onClose, onEdit, formatDate }) {
   const [managers, setManagers] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -408,7 +435,20 @@ function ManagersModal({ owner, onClose, onEdit }) {
                       <Shield className="w-6 h-6" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-gray-100">{manager.name}</div>
+                      <div className="flex items-center gap-2">
+                        <div className="text-sm font-bold text-gray-100">{manager.name}</div>
+                        {manager.is_online ? (
+                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" title="En ligne actuellement">
+                            <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse"></span>
+                            En ligne
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-space-700/50 text-gray-400 border border-space-700" title={`Dernière activité : ${manager.last_active ? formatDate(manager.last_active) : 'Inconnue'}`}>
+                            <span className="w-1 h-1 rounded-full bg-gray-500"></span>
+                            Hors ligne
+                          </span>
+                        )}
+                      </div>
                       <div className="text-xs text-gray-500">{manager.email}</div>
                     </div>
                   </div>

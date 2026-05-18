@@ -91,3 +91,20 @@ export function notifyNotification(userId, notification) {
     if (!io || !userId) return;
     io.to(String(userId)).emit('notification:new', notification);
 }
+
+/**
+ * Get a list of all currently connected user IDs.
+ * @returns {string[]}
+ */
+export function getOnlineUserIds() {
+    if (!io) return [];
+    const onlineIds = new Set();
+    if (io.sockets && io.sockets.sockets) {
+        io.sockets.sockets.forEach((socket) => {
+            if (socket.userId) {
+                onlineIds.add(String(socket.userId));
+            }
+        });
+    }
+    return Array.from(onlineIds);
+}

@@ -9,6 +9,7 @@ import { existsSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { activityLogger } from '../services/activityLogger.js';
+import { getOnlineUserIds } from '../services/socketEmitter.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const sessionsDir = join(__dirname, '..', '..', 'sessions');
@@ -227,7 +228,21 @@ router.get('/users', authenticateAdmin, requirePermission('users.read'), async (
         const total = countRow?.count ?? 0;
 
         const list = Array.isArray(users) ? users : [];
-        const sanitizedUsers = list.map(({ password, ...user }) => user);
+        const onlineUserIds = new Set(getOnlineUserIds());
+        const now = Date.now();
+        const sanitizedUsers = list.map(({ password, ...user }) => {
+            let is_online = onlineUserIds.has(String(user.id));
+            if (!is_online && user.last_active) {
+                const lastActiveTime = new Date(user.last_active).getTime();
+                if (now - lastActiveTime < 3 * 60 * 1000) { // 3 minutes
+                    is_online = true;
+                }
+            }
+            return {
+                ...user,
+                is_online
+            };
+        });
 
         res.json({ 
             users: sanitizedUsers, 
@@ -281,8 +296,16 @@ router.get('/users/:id', authenticateAdmin, requirePermission('users.read'), asy
 
         // Remove password
         const { password, ...userWithoutPassword } = user;
+        const onlineUserIds = new Set(getOnlineUserIds());
+        let is_online = onlineUserIds.has(String(user.id));
+        if (!is_online && user.last_active) {
+            const lastActiveTime = new Date(user.last_active).getTime();
+            if (Date.now() - lastActiveTime < 3 * 60 * 1000) {
+                is_online = true;
+            }
+        }
 
-        res.json({ user: { ...userWithoutPassword, roles }, agents });
+        res.json({ user: { ...userWithoutPassword, roles, is_online }, agents });
     } catch (error) {
         console.error('Get user error:', error);
         res.status(500).json({ error: 'Erreur serveur' });
