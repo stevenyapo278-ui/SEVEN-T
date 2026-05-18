@@ -91,8 +91,13 @@
     "help": "Help",
     "support": "Support",
     "team": "Team",
-    "deals": "Deals"
-
+    "deals": "Deals",
+    "pricing": "Subscription",
+    "relances": "AI Follow-ups",
+    "polls": "WhatsApp Polls",
+    "engage": "Engage",
+    "ai_agents": "AI Assistants",
+    "metrics": "Metrics"
   },
   "landing": {
     "title": "SEVEN T",

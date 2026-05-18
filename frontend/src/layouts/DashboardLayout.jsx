@@ -80,83 +80,83 @@ const PastDueBanner = ({ isDark }) => (
 const navigationGroups = [
   {
     nameKey: 'nav.main',
-    title: 'Vue globale',
+    emoji: '',
     items: [
-      { nameKey: 'nav.dashboard', title: '🏠 Accueil', href: '/dashboard', icon: LayoutDashboard, tourId: 'nav-dashboard' },
-      { nameKey: 'nav.notifications', title: '🔔 Mes notifications', href: '/dashboard/notifications', icon: Bell, tourId: 'nav-notifications' },
+      { nameKey: 'nav.dashboard', emoji: '🏠', href: '/dashboard', icon: LayoutDashboard, tourId: 'nav-dashboard' },
+      { nameKey: 'nav.notifications', emoji: '🔔', href: '/dashboard/notifications', icon: Bell, tourId: 'nav-notifications' },
     ]
   },
   {
     nameKey: 'nav.engage',
-    title: '💬 Discuter',
+    emoji: '💬',
     icon: MessageSquare,
     items: [
-      { nameKey: 'nav.conversations', title: '📩 Boîte de réception', href: '/dashboard/conversations', icon: MessageSquare, tourId: 'nav-conversations' },
-      { nameKey: 'nav.relances', title: '🔄 Relances IA', href: '/dashboard/relances', icon: BellRing, tourId: 'nav-relances' },
-      { nameKey: 'nav.campaigns', title: '📣 Lancer une campagne', href: '/dashboard/campaigns', icon: Megaphone, tourId: 'nav-campaigns' },
-      { nameKey: 'nav.polls', title: '🗳️ Sondages WhatsApp', href: '/dashboard/polls', icon: BarChart2, tourId: 'nav-polls' },
-      { nameKey: 'nav.templates', title: '📝 Modèles de messages', href: '/dashboard/templates', icon: FileText, tourId: 'nav-templates' },
+      { nameKey: 'nav.conversations', emoji: '📩', href: '/dashboard/conversations', icon: MessageSquare, tourId: 'nav-conversations' },
+      { nameKey: 'nav.relances', emoji: '🔄', href: '/dashboard/relances', icon: BellRing, tourId: 'nav-relances' },
+      { nameKey: 'nav.campaigns', emoji: '📣', href: '/dashboard/campaigns', icon: Megaphone, tourId: 'nav-campaigns' },
+      { nameKey: 'nav.polls', emoji: '🗳️', href: '/dashboard/polls', icon: BarChart2, tourId: 'nav-polls' },
+      { nameKey: 'nav.templates', emoji: '📝', href: '/dashboard/templates', icon: FileText, tourId: 'nav-templates' },
     ]
   },
   {
     nameKey: 'nav.ai_agents',
-    title: '🤖 Mes Assistantes IA',
+    emoji: '🤖',
     icon: Bot,
     items: [
-      { nameKey: 'nav.agents', title: '🤖 Gérer mes équipes IA', href: '/dashboard/agents', icon: Bot, tourId: 'nav-agents' },
-      { nameKey: 'nav.knowledge', title: '📚 Leur apprendre des choses', href: '/dashboard/knowledge', icon: BookOpen, tourId: 'nav-knowledge' },
-      { nameKey: 'nav.flowBuilder', title: '⚙️ Leur comportement', href: '/dashboard/flows', icon: Workflow, tourId: 'nav-flows' },
-      { nameKey: 'nav.workflows', title: '⚡ Règles automatiques', href: '/dashboard/workflows', icon: Zap, tourId: 'nav-workflows' },
+      { nameKey: 'nav.agents', emoji: '🤖', href: '/dashboard/agents', icon: Bot, tourId: 'nav-agents' },
+      { nameKey: 'nav.knowledge', emoji: '📚', href: '/dashboard/knowledge', icon: BookOpen, tourId: 'nav-knowledge' },
+      { nameKey: 'nav.flowBuilder', emoji: '⚙️', href: '/dashboard/flows', icon: Workflow, tourId: 'nav-flows' },
+      { nameKey: 'nav.workflows', emoji: '⚡', href: '/dashboard/workflows', icon: Zap, tourId: 'nav-workflows' },
     ]
   },
   {
     nameKey: 'nav.sales',
-    title: '🛍️ Gérer mes Ventes',
+    emoji: '🛍️',
     icon: ShoppingCart,
     items: [
-      { nameKey: 'nav.leads', title: '👥 Mes contacts', href: '/dashboard/leads', icon: UserPlus, tourId: 'nav-leads' },
-      { nameKey: 'nav.services', title: '🛠️ Catalogue des services', href: '/dashboard/services', icon: Briefcase, tourId: 'nav-services' },
-      { nameKey: 'nav.products', title: '📦 Mon catalogue (Produits)', href: '/dashboard/products', icon: Package, tourId: 'nav-products' },
-      { nameKey: 'nav.deals', title: '🎯 Suivi des Deals', href: '/dashboard/deals', icon: Target, tourId: 'nav-deals' },
-      { nameKey: 'nav.orders', title: '🛍️ Mes commandes', href: '/dashboard/orders', icon: ShoppingCart, tourId: 'nav-orders' },
-      { nameKey: 'nav.payments', title: '💳 Paiements', href: '/dashboard/payments', icon: CreditCard, tourId: 'nav-payments' },
+      { nameKey: 'nav.leads', emoji: '👥', href: '/dashboard/leads', icon: UserPlus, tourId: 'nav-leads' },
+      { nameKey: 'nav.services', emoji: '🛠️', href: '/dashboard/services', icon: Briefcase, tourId: 'nav-services' },
+      { nameKey: 'nav.products', emoji: '📦', href: '/dashboard/products', icon: Package, tourId: 'nav-products' },
+      { nameKey: 'nav.deals', emoji: '🎯', href: '/dashboard/deals', icon: Target, tourId: 'nav-deals' },
+      { nameKey: 'nav.orders', emoji: '🛍️', href: '/dashboard/orders', icon: ShoppingCart, tourId: 'nav-orders' },
+      { nameKey: 'nav.payments', emoji: '💳', href: '/dashboard/payments', icon: CreditCard, tourId: 'nav-payments' },
     ]
   },
   {
     nameKey: 'nav.metrics',
-    title: '📊 Suivre mes Chiffres',
+    emoji: '📊',
     icon: Activity,
     items: [
-      { nameKey: 'nav.analytics', title: '📈 Statistiques', href: '/dashboard/analytics', icon: BarChart3, tourId: 'nav-analytics' },
-      { nameKey: 'nav.expenses', title: '💰 Mes dépenses', href: '/dashboard/expenses', icon: Wallet, tourId: 'nav-expenses' },
-      { nameKey: 'nav.reports', title: '📉 Bilan complet', href: '/dashboard/reports', icon: FileBarChart, tourId: 'nav-reports' },
+      { nameKey: 'nav.analytics', emoji: '📈', href: '/dashboard/analytics', icon: BarChart3, tourId: 'nav-analytics' },
+      { nameKey: 'nav.expenses', emoji: '💰', href: '/dashboard/expenses', icon: Wallet, tourId: 'nav-expenses' },
+      { nameKey: 'nav.reports', emoji: '📉', href: '/dashboard/reports', icon: FileBarChart, tourId: 'nav-reports' },
     ]
   },
   {
     nameKey: 'nav.settings',
-    title: '⚙️ Configuration',
+    emoji: '⚙️',
     icon: Wrench,
     items: [
-      { nameKey: 'nav.tools', title: '📱 Téléphones (WhatsApp)', href: '/dashboard/tools', icon: Wrench, tourId: 'nav-tools' },
-      { nameKey: 'nav.whatsappStatus', title: '📡 Statuts WhatsApp', href: '/dashboard/whatsapp-status', icon: Radio, tourId: 'nav-whatsapp-status' },
-      { nameKey: 'nav.pricing', title: '💎 Mon Abonnement', href: '/dashboard/pricing', icon: CreditCard, tourId: 'nav-pricing' },
+      { nameKey: 'nav.tools', emoji: '📱', href: '/dashboard/tools', icon: Wrench, tourId: 'nav-tools' },
+      { nameKey: 'nav.whatsappStatus', emoji: '📡', href: '/dashboard/whatsapp-status', icon: Radio, tourId: 'nav-whatsapp-status' },
+      { nameKey: 'nav.pricing', emoji: '💎', href: '/dashboard/pricing', icon: CreditCard, tourId: 'nav-pricing' },
     ]
   },
 ]
 
 const bottomNavigation = [
-  { nameKey: 'nav.logs', title: '📜 Journal d\'activité', href: '/dashboard/logs', icon: Activity, tourId: 'nav-logs' },
-  { nameKey: 'nav.settings', title: '⚙️ Paramètres', href: '/dashboard/settings', icon: Settings, tourId: 'nav-settings' },
-  { nameKey: 'nav.help', title: '❓ Aide & Support', href: '/dashboard/help', icon: HelpCircle, tourId: 'nav-help' },
+  { nameKey: 'nav.logs', emoji: '📜', href: '/dashboard/logs', icon: Activity, tourId: 'nav-logs' },
+  { nameKey: 'nav.settings', emoji: '⚙️', href: '/dashboard/settings', icon: Settings, tourId: 'nav-settings' },
+  { nameKey: 'nav.help', emoji: '❓', href: '/dashboard/help', icon: HelpCircle, tourId: 'nav-help' },
 ]
 
 
 const adminNavigation = [
-  { nameKey: 'nav.admin', title: '🛡️ Administration', href: '/dashboard/admin', icon: Shield },
+  { nameKey: 'nav.admin', emoji: '🛡️', href: '/dashboard/admin', icon: Shield },
 ]
 
 const teamNavigation = [
-  { nameKey: 'nav.team', title: '👥 Equipe', href: '/dashboard/team', icon: Users, tourId: 'nav-team' },
+  { nameKey: 'nav.team', emoji: '👥', href: '/dashboard/team', icon: Users, tourId: 'nav-team' },
 ]
 
 const getEmoji = (title) => {
@@ -312,11 +312,11 @@ const NavGroup = ({ group, onItemClick, isMobile = false, forceExpand = false, c
               <>
                 <span className={`nav-active-bar absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 rounded-r-full transition-all duration-200 ${isActive ? 'bg-blue-400 opacity-100' : 'opacity-0'}`} />
                 {collapsed && !isMobile ? (
-                  <span className="text-lg">{getEmoji(item.title || t(item.nameKey)) || <item.icon className="size-4" />}</span>
+                  <span className="text-lg">{item.emoji || <item.icon className="size-4" />}</span>
                 ) : null}
                 {(!collapsed || isMobile) && (
-                  <div className="flex-1 flex items-center justify-between min-w-0" title={item.title || t(item.nameKey)}>
-                    <span className={`truncate ${item.isLocked ? 'text-zinc-500' : ''}`}>{item.title || t(item.nameKey)}</span>
+                  <div className="flex-1 flex items-center justify-between min-w-0" title={t(item.nameKey)}>
+                    <span className={`truncate ${item.isLocked ? 'text-zinc-500' : ''}`}>{item.emoji ? `${item.emoji} ${t(item.nameKey)}` : t(item.nameKey)}</span>
                     
                     {item.isLocked ? (
                       <Lock className="size-3 text-gold-400/60" />
@@ -365,7 +365,7 @@ const NavGroup = ({ group, onItemClick, isMobile = false, forceExpand = false, c
             } ${isDark ? 'hover:bg-white/5' : 'hover:bg-zinc-100'}`}
         >
           <span className="flex items-center gap-2.5 min-w-0">
-            <span className="truncate text-sm font-medium">{group.title || t(group.nameKey)}</span>
+            <span className="truncate text-sm font-medium">{group.emoji ? `${group.emoji} ${t(group.nameKey)}` : t(group.nameKey)}</span>
           </span>
           <ChevronRight className={`size-3 transition-transform duration-200 ${shouldBeOpen ? 'rotate-90' : ''}`} />
         </button>
@@ -392,11 +392,11 @@ const NavGroup = ({ group, onItemClick, isMobile = false, forceExpand = false, c
                 <>
                   <span className={`nav-active-bar absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 rounded-r-full transition-all duration-200 ${isActive ? 'bg-blue-400 opacity-100' : 'opacity-0'}`} />
                   {collapsed && !isMobile ? (
-                    <span className="text-lg">{getEmoji(item.title || t(item.nameKey)) || <item.icon className="size-4" />}</span>
+                    <span className="text-lg">{item.emoji || <item.icon className="size-4" />}</span>
                   ) : null}
                   {(!collapsed || isMobile) && (
-                    <div className="flex-1 flex items-center justify-between min-w-0" title={item.title || t(item.nameKey)}>
-                      <span className={`truncate ${item.isLocked ? 'text-zinc-500 italic' : ''}`}>{item.title || t(item.nameKey)}</span>
+                    <div className="flex-1 flex items-center justify-between min-w-0" title={t(item.nameKey)}>
+                      <span className={`truncate ${item.isLocked ? 'text-zinc-500 italic' : ''}`}>{item.emoji ? `${item.emoji} ${t(item.nameKey)}` : t(item.nameKey)}</span>
                       
                       {item.isLocked ? (
                         <Lock className="size-3 text-gold-400/60" />
@@ -779,9 +779,9 @@ const SidebarContent = ({ navGroups, bottomNav, onItemClick, isMobile, collapsed
                   <>
                     <span className={`nav-active-bar absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 rounded-r-full transition-all duration-200 ${isActive ? 'bg-blue-400 opacity-100' : 'opacity-0'}`} />
                     {collapsed && !isMobile ? (
-                      <span className="text-lg">{getEmoji(item.title || t(item.nameKey)) || <item.icon className="size-4" />}</span>
+                      <span className="text-lg">{item.emoji || <item.icon className="size-4" />}</span>
                     ) : null}
-                    {(!collapsed || isMobile) && <span className="truncate">{item.title || t(item.nameKey)}</span>}
+                    {(!collapsed || isMobile) && <span className="truncate">{item.emoji ? `${item.emoji} ${t(item.nameKey)}` : t(item.nameKey)}</span>}
                   </>
                 )}
               </NavLink>
@@ -811,9 +811,9 @@ const SidebarContent = ({ navGroups, bottomNav, onItemClick, isMobile, collapsed
                   <>
                     <span className={`nav-active-bar absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 rounded-r-full transition-all duration-200 ${isActive ? 'bg-blue-400 opacity-100' : 'opacity-0'}`} />
                     {collapsed && !isMobile ? (
-                      <span className="text-lg">{getEmoji(item.title || t(item.nameKey)) || <item.icon className="size-4" />}</span>
+                      <span className="text-lg">{item.emoji || <item.icon className="size-4" />}</span>
                     ) : null}
-                    {(!collapsed || isMobile) && <span className="truncate">{item.title || t(item.nameKey)}</span>}
+                    {(!collapsed || isMobile) && <span className="truncate">{item.emoji ? `${item.emoji} ${t(item.nameKey)}` : t(item.nameKey)}</span>}
                   </>
                 )}
               </NavLink>
@@ -844,7 +844,7 @@ const SidebarContent = ({ navGroups, bottomNav, onItemClick, isMobile, collapsed
                 <>
                   <span className={`nav-active-bar absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 rounded-r-full transition-all duration-200 ${isActive ? 'bg-gold-400 opacity-100' : 'opacity-0'}`} />
                   <Gift className={`flex-shrink-0 size-4 ${isActive ? 'text-gold-400' : 'text-zinc-400 group-hover:text-zinc-600'}`} />
-                  {(!collapsed || isMobile) && <span className="truncate">Statistiques Partenaire</span>}
+                  {(!collapsed || isMobile) && <span className="truncate">{t('nav.influencerStats')}</span>}
                 </>
               )}
             </NavLink>
