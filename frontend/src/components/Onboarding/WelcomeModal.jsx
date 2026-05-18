@@ -188,7 +188,7 @@ export default function WelcomeModal({ isOpen, onClose, onComplete, data }) {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}>
       {/* Backdrop */}
       <MotionDiv
         initial={{ opacity: 0 }}
@@ -202,7 +202,7 @@ export default function WelcomeModal({ isOpen, onClose, onComplete, data }) {
       <MotionDiv
         initial={{ scale: 0.9, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        className={`relative z-10 w-full max-w-lg max-h-[92dvh] flex flex-col rounded-[2rem] border shadow-[0_32px_128px_-16px_rgba(0,0,0,0.8)] overflow-hidden ${
+        className={`relative z-10 w-full max-w-lg max-h-[90dvh] sm:max-h-[92dvh] flex flex-col rounded-t-[2.5rem] rounded-b-none sm:rounded-[2rem] border shadow-[0_32px_128px_-16px_rgba(0,0,0,0.8)] overflow-hidden ${
           isDark ? 'bg-[#0B0F1A] border-white/10' : 'bg-white border-zinc-200'
         }`}
       >

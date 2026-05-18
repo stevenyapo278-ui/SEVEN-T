@@ -236,11 +236,19 @@ function TourOverlay({ step, stepNumber, totalSteps, onNext, onPrev, onDismiss }
     }
 
     update()
-    const retryTimeout = setTimeout(update, 300)
+    const t1 = setTimeout(update, 100)
+    const t2 = setTimeout(update, 300)
+    const t3 = setTimeout(update, 500)
+    const t4 = setTimeout(update, 750)
+    const t5 = setTimeout(update, 1000)
     window.addEventListener('resize', update)
     window.addEventListener('scroll', update, true)
     return () => {
-      clearTimeout(retryTimeout)
+      clearTimeout(t1)
+      clearTimeout(t2)
+      clearTimeout(t3)
+      clearTimeout(t4)
+      clearTimeout(t5)
       window.removeEventListener('resize', update)
       window.removeEventListener('scroll', update, true)
     }
@@ -298,11 +306,11 @@ function MobileSheet({ step, stepNumber, totalSteps, onNext, onPrev, onDismiss }
       dragConstraints={{ top: 0 }}
       dragElastic={{ top: 0, bottom: 0.4 }}
       onDragEnd={(_, info) => { if (info.offset.y > 80) onDismiss() }}
-      className={`fixed bottom-0 left-0 right-0 z-[10000] pointer-events-auto rounded-t-2xl overflow-hidden ${isDark ? 'bg-[#0B0F1A]' : 'bg-white'}`}
+      className={`fixed bottom-0 left-0 right-0 z-[10000] pointer-events-auto rounded-t-[2.5rem] border-t overflow-hidden ${isDark ? 'bg-[#0B0F1A] border-white/10 shadow-[0_-20px_50px_rgba(0,0,0,0.8)]' : 'bg-white border-zinc-200 shadow-[0_-20px_50px_rgba(0,0,0,0.2)]'}`}
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div className={`pt-3 pb-0 flex justify-center ${isDark ? 'bg-[#0B0F1A]' : 'bg-white'}`}>
-        <div className={`w-10 h-1 rounded-full ${isDark ? 'bg-white/20' : 'bg-zinc-200'}`} />
+      <div className={`pt-4 pb-1 flex justify-center ${isDark ? 'bg-[#0B0F1A]' : 'bg-white'}`}>
+        <div className={`w-12 h-1.5 rounded-full ${isDark ? 'bg-white/20' : 'bg-zinc-200'}`} />
       </div>
       <TooltipCard step={step} stepNumber={stepNumber} totalSteps={totalSteps} onNext={onNext} onPrev={onPrev} onDismiss={onDismiss} isMobile />
     </m.div>
@@ -313,7 +321,7 @@ function TooltipCard({ step, stepNumber, totalSteps, onNext, onPrev, onDismiss, 
   const { isDark } = useTheme()
   return (
     <div
-      className={`shadow-2xl shadow-black overflow-hidden border ${isDark ? 'bg-[#0B0F1A] border-white/10' : 'bg-white border-zinc-200'}`}
+      className={`shadow-2xl shadow-black overflow-hidden ${isMobile ? '' : 'border'} ${isDark ? 'bg-[#0B0F1A] border-white/10' : 'bg-white border-zinc-200'}`}
       style={{ borderRadius: isMobile ? 0 : '1.25rem' }}
     >
       <div className={`px-5 py-3.5 border-b flex items-center justify-between ${isDark ? 'bg-white/[0.03] border-white/5' : 'bg-zinc-50 border-zinc-100'}`}>
