@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Check, ArrowRight, Zap, Shield, Bot, TrendingUp, MessageSquare } from "lucide-react";
 import { cn } from "../../../utils/cn";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../../contexts/AuthContext";
 
 const defaultPlans = [
   {
@@ -57,7 +58,7 @@ const defaultPlans = [
 
 
 export const Pricing = ({ plans: externalPlans }) => {
-
+  const { user } = useAuth();
   const [billing, setBilling] = useState("monthly");
 
   const parseJson = (val) => {
@@ -193,7 +194,7 @@ export const Pricing = ({ plans: externalPlans }) => {
                   ))}
                 </div>
 
-                <Link to={`/register?plan=${plan.id}`} className="w-full mt-auto">
+                <Link to={user ? `/dashboard/pricing?checkout=${plan.id}` : `/register?plan=${plan.id}`} className="w-full mt-auto">
                   <button className={cn(
                     "group relative w-full overflow-hidden rounded-2xl py-5 text-[10px] font-bold tracking-[0.2em] uppercase transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]",
                     isPopular 

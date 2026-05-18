@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { TrendingUp, Users, ShoppingCart, ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 
 export default function ROICalculator({ isDark = true }) {
+  const { user } = useAuth()
   const [leads, setLeads] = useState(500)
   const [conversion, setConversion] = useState(5)
   const [basket, setBasket] = useState(25000)
@@ -90,9 +93,11 @@ export default function ROICalculator({ isDark = true }) {
               *Basé sur une augmentation moyenne de 35% du taux de conversion observée sur nos clients utilisant l'IA.
             </p>
 
-            <button className={`w-full py-4 bg-amber-500 ${isDark ? 'text-black' : 'text-white'} rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-amber-400 transition-all shadow-lg shadow-amber-500/20`}>
-              Capturer ce gain maintenant <ArrowRight size={18} />
-            </button>
+            <Link to={user ? "/dashboard/pricing?checkout=starter" : "/register?plan=starter"} className="w-full block">
+              <button className={`w-full py-4 bg-amber-500 ${isDark ? 'text-black' : 'text-white'} rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-amber-400 transition-all shadow-lg shadow-amber-500/20`}>
+                Capturer ce gain maintenant <ArrowRight size={18} />
+              </button>
+            </Link>
           </div>
         </div>
       </div>
