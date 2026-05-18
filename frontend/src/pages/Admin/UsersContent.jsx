@@ -241,9 +241,9 @@ export default function UsersContent({
                                   <span className="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
                                   Hors ligne
                                 </span>
-                                {user.last_active && (
+                                {(user.last_active || user.created_at) && (
                                   <span className="text-[11px] text-gray-400 bg-space-800 px-2 py-1 rounded-md border border-space-700 whitespace-nowrap">
-                                    Vu {formatLastSeen(user.last_active)}
+                                    Vu {formatLastSeen(user.last_active || user.created_at)}
                                   </span>
                                 )}
                               </div>
@@ -351,9 +351,9 @@ export default function UsersContent({
                                                       <span className="w-1 h-1 rounded-full bg-gray-500"></span>
                                                       Hors ligne
                                                     </span>
-                                                    {manager.last_active && (
+                                                    {(manager.last_active || manager.created_at) && (
                                                       <span className="text-[10px] text-gray-400 bg-space-800 px-1.5 py-0.5 rounded-md border border-space-700 whitespace-nowrap">
-                                                        Vu {formatLastSeen(manager.last_active)}
+                                                        Vu {formatLastSeen(manager.last_active || manager.created_at)}
                                                       </span>
                                                     )}
                                                   </div>
@@ -478,9 +478,9 @@ function ManagersModal({ owner, onClose, onEdit, formatDate }) {
                               <span className="w-1 h-1 rounded-full bg-gray-500"></span>
                               Hors ligne
                             </span>
-                            {manager.last_active && (
+                            {(manager.last_active || manager.created_at) && (
                               <span className="text-[10px] text-gray-400 bg-space-800 px-1.5 py-0.5 rounded-md border border-space-700 whitespace-nowrap">
-                                Vu {formatLastSeen(manager.last_active)}
+                                Vu {formatLastSeen(manager.last_active || manager.created_at)}
                               </span>
                             )}
                           </div>
