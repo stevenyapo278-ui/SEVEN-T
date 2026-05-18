@@ -22,6 +22,22 @@ import api from '../../services/api'
 import { createPortal } from 'react-dom'
 import toast from 'react-hot-toast'
 
+const formatLastSeen = (dateString) => {
+  if (!dateString) return 'Inconnu';
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffMins < 1) return `à l'instant`;
+  if (diffMins < 60) return `il y a ${diffMins} min`;
+  if (diffHours < 24) return `il y a ${diffHours}h${diffMins % 60 > 0 ? ` ${diffMins % 60}m` : ''}`;
+  if (diffDays === 1) return `hier à ${date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+  return `le ${date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })} à ${date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+};
+
 export default function UsersContent({
   users,
   plans = [],
@@ -220,10 +236,17 @@ export default function UsersContent({
                                 En ligne
                               </span>
                             ) : (
-                              <span className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-space-700/50 text-gray-400 border border-space-700" title={`Dernière activité : ${user.last_active ? formatDate(user.last_active) : 'Inconnue'}`}>
-                                <span className="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
-                                Hors ligne
-                              </span>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-space-700/50 text-gray-400 border border-space-700" title={`Dernière activité : ${user.last_active ? formatDate(user.last_active) : 'Inconnue'}`}>
+                                  <span className="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                                  Hors ligne
+                                </span>
+                                {user.last_active && (
+                                  <span className="text-[11px] text-gray-400 bg-space-800 px-2 py-1 rounded-md border border-space-700 whitespace-nowrap">
+                                    Vu {formatLastSeen(user.last_active)}
+                                  </span>
+                                )}
+                              </div>
                             )}
                           </div>
                         </td>
@@ -323,10 +346,17 @@ export default function UsersContent({
                                                     En ligne
                                                   </span>
                                                 ) : (
-                                                  <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-space-700/50 text-gray-400 border border-space-700" title={`Dernière activité : ${manager.last_active ? formatDate(manager.last_active) : 'Inconnue'}`}>
-                                                    <span className="w-1 h-1 rounded-full bg-gray-500"></span>
-                                                    Hors ligne
-                                                  </span>
+                                                  <div className="flex items-center gap-1 flex-wrap">
+                                                    <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-space-700/50 text-gray-400 border border-space-700" title={`Dernière activité : ${manager.last_active ? formatDate(manager.last_active) : 'Inconnue'}`}>
+                                                      <span className="w-1 h-1 rounded-full bg-gray-500"></span>
+                                                      Hors ligne
+                                                    </span>
+                                                    {manager.last_active && (
+                                                      <span className="text-[10px] text-gray-400 bg-space-800 px-1.5 py-0.5 rounded-md border border-space-700 whitespace-nowrap">
+                                                        Vu {formatLastSeen(manager.last_active)}
+                                                      </span>
+                                                    )}
+                                                  </div>
                                                 )}
                                               </div>
                                               <div className="text-[10px] text-gray-500">{manager.email}</div>
@@ -443,10 +473,17 @@ function ManagersModal({ owner, onClose, onEdit, formatDate }) {
                             En ligne
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-space-700/50 text-gray-400 border border-space-700" title={`Dernière activité : ${manager.last_active ? formatDate(manager.last_active) : 'Inconnue'}`}>
-                            <span className="w-1 h-1 rounded-full bg-gray-500"></span>
-                            Hors ligne
-                          </span>
+                          <div className="flex items-center gap-1 flex-wrap">
+                            <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-space-700/50 text-gray-400 border border-space-700" title={`Dernière activité : ${manager.last_active ? formatDate(manager.last_active) : 'Inconnue'}`}>
+                              <span className="w-1 h-1 rounded-full bg-gray-500"></span>
+                              Hors ligne
+                            </span>
+                            {manager.last_active && (
+                              <span className="text-[10px] text-gray-400 bg-space-800 px-1.5 py-0.5 rounded-md border border-space-700 whitespace-nowrap">
+                                Vu {formatLastSeen(manager.last_active)}
+                              </span>
+                            )}
+                          </div>
                         )}
                       </div>
                       <div className="text-xs text-gray-500">{manager.email}</div>
