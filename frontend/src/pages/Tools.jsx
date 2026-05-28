@@ -888,7 +888,7 @@ export default function Tools() {
   )}
 
       {/* Overlay QR code en premier plan */}
-      {connectingToolId && createPortal(
+      {connectingToolId && !user?.whatsapp_official_api_enabled && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-4 bg-black/70 backdrop-blur-sm"
           onClick={(e) => e.target === e.currentTarget && cancelConnect(connectingToolId)}
