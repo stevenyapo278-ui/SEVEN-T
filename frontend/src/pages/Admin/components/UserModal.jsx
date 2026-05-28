@@ -31,6 +31,7 @@ export default function UserModal({ user, onClose, onSave, plans = [], rolesList
     can_manage_ai: user?.can_manage_ai || 0,
     can_manage_tickets: user?.can_manage_tickets || 0,
     is_active: user?.is_active ?? 1,
+    whatsapp_official_api_enabled: user?.whatsapp_official_api_enabled || 0,
     ...Object.fromEntries(PLAN_MODULES.map(m => [m.key, isEdit ? !!user[m.key] : false])),
     roles: user?.roles ? [...user.roles] : [],
     subscription_end_date: user?.subscription_end_date ? new Date(user.subscription_end_date).toISOString().slice(0, 10) : '',
@@ -297,6 +298,21 @@ export default function UserModal({ user, onClose, onSave, plans = [], rolesList
                 <div>
                   <span className="text-sm font-semibold text-gray-200 block">Compte Actif</span>
                   <span className="text-[10px] text-gray-500">Autorise la connexion de l&apos;utilisateur</span>
+                </div>
+              </label>
+            </div>
+
+            <div className="mb-4">
+              <label className="flex items-center gap-2 p-3 bg-space-800/50 rounded-xl border border-space-700 cursor-pointer hover:bg-space-800 transition-colors">
+                <input
+                  type="checkbox"
+                  checked={formData.whatsapp_official_api_enabled === 1}
+                  onChange={(e) => setFormData({ ...formData, whatsapp_official_api_enabled: e.target.checked ? 1 : 0 })}
+                  className="w-5 h-5 rounded border-space-700 bg-space-900 text-blue-500 focus:ring-blue-500"
+                />
+                <div>
+                  <span className="text-sm font-semibold text-gray-200 block">API WhatsApp Cloud Officielle (Meta)</span>
+                  <span className="text-[10px] text-gray-500">Force l&apos;usage de l&apos;API Cloud de Meta à la place de la connexion Baileys (QR Code)</span>
                 </div>
               </label>
             </div>

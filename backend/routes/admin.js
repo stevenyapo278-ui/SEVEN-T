@@ -322,6 +322,7 @@ router.put('/users/:id', authenticateAdmin, requirePermission('users.write'), as
             sentiment_routing_enabled, catalog_import_enabled, human_handoff_alerts_enabled,
             flows_module_enabled, whatsapp_status_enabled, leads_management_enabled, campaigns_module_enabled,
             polls_module_enabled, proactive_advisor_enabled, proactive_requires_validation,
+            whatsapp_official_api_enabled,
             subscription_end_date,
             can_manage_users, can_manage_plans, can_view_stats, can_manage_ai, can_manage_tickets,
             roles,
@@ -486,6 +487,10 @@ router.put('/users/:id', authenticateAdmin, requirePermission('users.write'), as
             setClauses.push('proactive_requires_validation = ?');
             params.push(proactive_requires_validation ? 1 : 0);
         }
+        if (whatsapp_official_api_enabled !== undefined) {
+            setClauses.push('whatsapp_official_api_enabled = ?');
+            params.push(whatsapp_official_api_enabled ? 1 : 0);
+        }
         if (can_manage_users !== undefined) {
             setClauses.push('can_manage_users = ?');
             params.push(can_manage_users ? 1 : 0);
@@ -604,7 +609,7 @@ router.put('/users/:id', authenticateAdmin, requirePermission('users.write'), as
             'voice_responses_enabled', 'payment_module_enabled', 'analytics_module_enabled', 'reports_module_enabled',
             'availability_hours_enabled', 'next_best_action_enabled', 'conversion_score_enabled', 'daily_briefing_enabled',
             'sentiment_routing_enabled', 'catalog_import_enabled', 'human_handoff_alerts_enabled',
-            'flows_module_enabled', 'whatsapp_status_enabled', 'leads_management_enabled', 'campaigns_module_enabled', 'polls_module_enabled', 'proactive_advisor_enabled', 'proactive_requires_validation'
+            'flows_module_enabled', 'whatsapp_status_enabled', 'leads_management_enabled', 'campaigns_module_enabled', 'polls_module_enabled', 'proactive_advisor_enabled', 'proactive_requires_validation', 'whatsapp_official_api_enabled'
         ];
         fieldsToTrack.forEach(field => {
             if (req.body[field] !== undefined && String(existing[field]) !== String(req.body[field])) {
@@ -905,6 +910,7 @@ router.post('/users', authenticateAdmin, requirePermission('users.write'), async
             sentiment_routing_enabled, catalog_import_enabled, human_handoff_alerts_enabled,
             flows_module_enabled, whatsapp_status_enabled, leads_management_enabled, campaigns_module_enabled,
             polls_module_enabled, proactive_advisor_enabled, proactive_requires_validation,
+            whatsapp_official_api_enabled,
             can_manage_users, can_manage_plans, can_view_stats, can_manage_ai, can_manage_tickets,
             parent_user_id,
             roles,
@@ -954,11 +960,12 @@ router.post('/users', authenticateAdmin, requirePermission('users.write'), async
                 sentiment_routing_enabled, catalog_import_enabled, human_handoff_alerts_enabled,
                 flows_module_enabled, whatsapp_status_enabled, leads_management_enabled, campaigns_module_enabled,
                 polls_module_enabled, proactive_advisor_enabled, proactive_requires_validation,
+                whatsapp_official_api_enabled,
                 can_manage_users, can_manage_plans, can_view_stats, can_manage_ai, can_manage_tickets,
                 parent_user_id, role,
                 industry, job_title, company_size, primary_goal
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `, userId, name, email, hashedPassword, company || '', planToUse, credits || 0, is_admin || 0, 
            subscriptionStatus, subscriptionEndDate,
            voice_responses_enabled ? 1 : 0, payment_module_enabled ? 1 : 0, analytics_module_enabled ? 1 : 0, reports_module_enabled ? 1 : 0,
@@ -968,6 +975,7 @@ router.post('/users', authenticateAdmin, requirePermission('users.write'), async
            polls_module_enabled !== undefined ? (polls_module_enabled ? 1 : 0) : 0,
            proactive_advisor_enabled ? 1 : 0,
            proactive_requires_validation !== undefined ? (proactive_requires_validation ? 1 : 0) : 1,
+           whatsapp_official_api_enabled ? 1 : 0,
            can_manage_users ? 1 : 0, can_manage_plans ? 1 : 0, can_view_stats ? 1 : 0, can_manage_ai ? 1 : 0, can_manage_tickets ? 1 : 0,
            parent_user_id || null, parent_user_id ? 'manager' : 'user',
            industry || null, job_title || null, company_size || null, primary_goal || null

@@ -218,6 +218,7 @@ export async function initDatabase() {
             campaigns_module_enabled INTEGER,
             polls_module_enabled INTEGER,
             deals_module_enabled INTEGER,
+            whatsapp_official_api_enabled INTEGER DEFAULT 0,
             -- Multi-user / Manager support
             parent_user_id TEXT,
             role TEXT DEFAULT 'owner', -- 'owner', 'manager'
@@ -275,6 +276,7 @@ export async function initDatabase() {
             { name: 'proactive_requires_validation', type: 'INTEGER DEFAULT 1' },
             { name: 'polls_module_enabled', type: 'INTEGER' },
             { name: 'voice_responses_enabled', type: 'INTEGER DEFAULT 0' },
+            { name: 'whatsapp_official_api_enabled', type: 'INTEGER DEFAULT 0' },
             { name: 'parent_user_id', type: 'TEXT' },
             { name: 'role', type: "TEXT DEFAULT 'owner'" },
             { name: 'permissions', type: 'TEXT' },
