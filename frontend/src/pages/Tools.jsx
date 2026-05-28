@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { useConfirm } from '../contexts/ConfirmContext'
 import { useOnboardingTour } from '../components/Onboarding'
 import UpgradePrompt from '../components/UpgradePrompt'
+import { useAuth } from '../contexts/AuthContext'
 
 const TOOL_LABELS = {
   whatsapp: 'WhatsApp',
@@ -21,6 +22,7 @@ const POLL_INTERVAL_MS = 2000
 const POLL_TIMEOUT_MS = 5 * 60 * 1000 // 5 min max
 
 export default function Tools() {
+  const { user } = useAuth()
   const { t } = useTranslation()
   const { showConfirm } = useConfirm()
   const { startTour, completedTours, nextStep, isStepActive } = useOnboardingTour()
@@ -177,6 +179,35 @@ export default function Tools() {
       // ignore
     }
   }
+
+  const saveWhatsAppConfig = async (e) => {
+    e.preventDefault();
+    if (!configTool?.id || !configTool.draftConfig) return;
+    try {
+      setBusyToolId(configTool.id);
+      
+      const { phoneNumberId, accessToken } = configTool.draftConfig;
+      if (!phoneNumberId || !accessToken) {
+        toast.error('Identifiant de numéro et Jeton requis');
+        return;
+      }
+
+      await api.patch(`/tools/${configTool.id}`, {
+        config: configTool.draftConfig
+      });
+      
+      const savedToolId = configTool.id;
+      setConfigTool(null);
+      toast.success('Configuration de l\'API officielle WhatsApp enregistrée');
+      
+      // Lance la connexion maintenant que configuré  
+      await connectWhatsApp(savedToolId);
+    } catch (err) {
+      toast.error('Erreur configuration WhatsApp');
+    } finally {
+      setBusyToolId(null);
+    }
+  };
 
   const saveOutlookConfig = async (e) => {
     e.preventDefault();
@@ -652,40 +683,110 @@ export default function Tools() {
 
                 {tool.type === 'whatsapp' && (
                   <div className="mt-4 pt-4 border-t border-space-700/50">
-                    {tool.status === 'connected' ? (
-                      <button
-                        onClick={() => disconnectWhatsApp(tool.id)}
-                        className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl transition-colors ${
-                          isDark ? 'bg-space-700 text-gray-200 hover:bg-space-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                        }`}
-                        disabled={busyToolId === tool.id}
-                      >
-                        <PowerOff className="w-4 h-4" />
-                        Déconnecter
-                      </button>
-                    ) : (
-                      <>
-                        <div className="flex items-center gap-2 flex-wrap">
+                    {user?.whatsapp_official_api_enabled ? (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex flex-wrap gap-2">
+                          {tool.status === 'connected' ? (
+                            <button
+                              type="button"
+                              onClick={() => disconnectWhatsApp(tool.id)}
+                              className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl transition-colors ${
+                                isDark ? 'bg-space-700 text-gray-200 hover:bg-space-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                              }`}
+                              disabled={busyToolId === tool.id}
+                            >
+                              <PowerOff className="w-4 h-4" />
+                              Déconnecter
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => connectWhatsApp(tool.id)}
+                              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                              disabled={busyToolId === tool.id || !(tool.config?.phoneNumberId && tool.config?.accessToken)}
+                              title={!(tool.config?.phoneNumberId && tool.config?.accessToken) ? "Configurez d'abord l'API officielle" : ""}
+                            >
+                              {connectingToolId === tool.id ? (
+                                <>
+                                  <RefreshCw className="w-4 h-4 animate-spin" />
+                                  Connexion...
+                                </>
+                              ) : (
+                                <>
+                                  <Power className="w-4 h-4" />
+                                  Connecter l'API
+                                </>
+                              )}
+                            </button>
+                          )}
                           <button
-                            onClick={() => connectWhatsApp(tool.id)}
-                            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                            type="button"
+                            onClick={() => setConfigTool({
+                              ...tool,
+                              draftConfig: {
+                                phoneNumberId: tool.config?.phoneNumberId || '',
+                                accessToken: tool.config?.accessToken || '',
+                                verifyToken: tool.config?.verifyToken || ''
+                              }
+                            })}
+                            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl transition-colors ${
+                              isDark ? 'bg-space-700 text-gray-200 hover:bg-space-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            }`}
                             disabled={busyToolId === tool.id}
                           >
-                            {connectingToolId === tool.id ? (
-                              <>
-                                <RefreshCw className="w-4 h-4 animate-spin" />
-                                Connexion en cours...
-                              </>
-                            ) : (
-                              <>
-                                <Power className="w-4 h-4" />
-                                Connecter (afficher le QR)
-                              </>
-                            )}
+                            <Wrench className="w-4 h-4" />
+                            {tool.config?.phoneNumberId ? 'Modifier la config' : 'Configurer l\'API'}
                           </button>
                         </div>
-                        {connectingToolId === tool.id && (
-                          <p className="mt-2 text-sm text-gray-400">Ouverture du QR en premier plan...</p>
+                        {tool.config?.phoneNumberId && (
+                          <div className="mt-2 text-xs text-gray-500 space-y-1">
+                            <p><span className="font-semibold">Phone ID:</span> {tool.config.phoneNumberId}</p>
+                            {tool.config.verifyToken && (
+                              <p><span className="font-semibold">Verify Token:</span> {tool.config.verifyToken}</p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        {tool.status === 'connected' ? (
+                          <button
+                            type="button"
+                            onClick={() => disconnectWhatsApp(tool.id)}
+                            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl transition-colors ${
+                              isDark ? 'bg-space-700 text-gray-200 hover:bg-space-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            }`}
+                            disabled={busyToolId === tool.id}
+                          >
+                            <PowerOff className="w-4 h-4" />
+                            Déconnecter
+                          </button>
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={() => connectWhatsApp(tool.id)}
+                                className="inline-flex items-center gap-2 px-3 py-2 rounded-xl font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                                disabled={busyToolId === tool.id}
+                              >
+                                {connectingToolId === tool.id ? (
+                                  <>
+                                    <RefreshCw className="w-4 h-4 animate-spin" />
+                                    Connexion en cours...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Power className="w-4 h-4" />
+                                    Connecter (afficher le QR)
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                            {connectingToolId === tool.id && (
+                              <p className="mt-2 text-sm text-gray-400">Ouverture du QR en premier plan...</p>
+                            )}
+                          </>
                         )}
                       </>
                     )}
@@ -862,6 +963,119 @@ export default function Tools() {
         document.body
       )}
 
+
+      {/* Configuration Modal (WhatsApp Official API) */}
+      {configTool && configTool.type === 'whatsapp' && createPortal(
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-4 bg-black/70 backdrop-blur-sm"
+          onClick={(e) => e.target === e.currentTarget && setConfigTool(null)}
+          style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
+        >
+          <div
+            className="relative z-10 w-full max-w-md rounded-t-[2rem] sm:rounded-3xl bg-space-800 border border-space-600 shadow-2xl p-6 sm:p-8 flex flex-col max-h-[92dvh] sm:max-h-[85vh] animate-fadeIn overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex-shrink-0 w-full flex justify-center pt-1 pb-4 sm:hidden">
+              <div className="w-12 h-1.5 rounded-full bg-white/10" />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setConfigTool(null)}
+              className="absolute top-4 right-4 p-2 rounded-xl text-gray-500 hover:text-white hover:bg-space-700 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              style={{ top: 'max(1rem, env(safe-area-inset-top))' }}
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            <div className="flex-shrink-0 mb-6">
+              <h3 className="text-2xl font-display font-bold text-gray-100 flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
+                  <MessageCircle className="w-6 h-6" />
+                </div>
+                <span>Config. WhatsApp API</span>
+              </h3>
+              <p className="text-sm text-gray-400 mt-2">Veuillez renseigner vos identifiants API Cloud Meta.</p>
+            </div>
+            
+            <form onSubmit={saveWhatsAppConfig} className="flex-1 flex flex-col min-h-0">
+              <div className="flex-1 overflow-y-auto space-y-5 pr-2 custom-scrollbar overscroll-contain">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-300 mb-2">
+                    Identifiant de numéro de téléphone (Phone Number ID)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={configTool.draftConfig?.phoneNumberId || ''}
+                    onChange={e => setConfigTool({ ...configTool, draftConfig: { ...configTool.draftConfig, phoneNumberId: e.target.value } })}
+                    className="input-dark w-full font-mono text-xs sm:text-sm py-3 px-4 min-h-[48px] touch-target"
+                    placeholder="ex: 104598732156847"
+                    autoFocus
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-semibold text-gray-300 mb-2">
+                    Jeton d'accès (Access Token)
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={configTool.draftConfig?.accessToken || ''}
+                    onChange={e => setConfigTool({ ...configTool, draftConfig: { ...configTool.draftConfig, accessToken: e.target.value } })}
+                    className="input-dark w-full font-mono text-xs sm:text-sm py-3 px-4 min-h-[48px] touch-target"
+                    placeholder="EAAW..."
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-300 mb-2">
+                    Verify Token (Optionnel - pour vérification du Webhook)
+                  </label>
+                  <input
+                    type="text"
+                    value={configTool.draftConfig?.verifyToken || ''}
+                    onChange={e => setConfigTool({ ...configTool, draftConfig: { ...configTool.draftConfig, verifyToken: e.target.value } })}
+                    className="input-dark w-full font-mono text-xs sm:text-sm py-3 px-4 min-h-[48px] touch-target"
+                    placeholder="MonTokenPerso123"
+                  />
+                </div>
+
+                <div className="p-4 bg-white/5 rounded-2xl border border-white/10 mt-2">
+                  <p className="text-[11px] sm:text-xs text-gray-400 leading-relaxed italic">
+                    Configurez le webhook de votre application Meta pour pointer vers :<br />
+                    <code>https://[votre-domaine]/api/whatsapp/webhook</code>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex-shrink-0 pt-6 flex flex-col-reverse sm:flex-row gap-3" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
+                <button
+                  type="button"
+                  onClick={() => setConfigTool(null)}
+                  className="flex-1 px-4 py-3.5 rounded-2xl font-bold bg-space-700 text-gray-300 hover:bg-space-600 transition-all active:scale-[0.98] min-h-[48px]"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  disabled={busyToolId === configTool.id}
+                  className="flex-1 px-4 py-3.5 rounded-2xl font-bold text-white shadow-lg transition-all active:scale-[0.98] min-h-[48px] bg-emerald-600 hover:bg-emerald-500 shadow-emerald-500/20"
+                >
+                  {busyToolId === configTool.id ? (
+                      <span className="flex items-center justify-center gap-2">
+                          <RefreshCw className="w-5 h-5 animate-spin" />
+                          Enregistrement...
+                      </span>
+                  ) : 'Enregistrer'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
 
       {/* Configuration Modal (Outlook / Google) */}
       {configTool && (configTool.type === 'outlook' || configTool.type === 'google_calendar') && createPortal(

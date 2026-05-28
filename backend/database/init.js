@@ -1828,6 +1828,22 @@ export async function initDatabase() {
     }
 
     try {
+        await db.run('ALTER TABLE messages ADD COLUMN IF NOT EXISTS status TEXT DEFAULT "sent"');
+    } catch (e) {
+        if (!/already exists|duplicate column name/i.test(e?.message || '')) {
+            console.warn('messages status column migration error:', e?.message);
+        }
+    }
+
+    try {
+        await db.run('ALTER TABLE campaign_recipients ADD COLUMN IF NOT EXISTS whatsapp_message_id TEXT');
+    } catch (e) {
+        if (!/already exists|duplicate column name/i.test(e?.message || '')) {
+            console.warn('campaign_recipients whatsapp_message_id column migration error:', e?.message);
+        }
+    }
+
+    try {
         await db.run('ALTER TABLE whatsapp_statuses ADD COLUMN IF NOT EXISTS caption TEXT');
         await db.run('ALTER TABLE whatsapp_statuses ADD COLUMN IF NOT EXISTS mime_type TEXT');
         await db.run('ALTER TABLE whatsapp_statuses ADD COLUMN IF NOT EXISTS whatsapp_message_id TEXT');

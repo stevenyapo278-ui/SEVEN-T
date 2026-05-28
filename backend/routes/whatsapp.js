@@ -864,4 +864,121 @@ router.post('/status/:agentId', authenticateToken, requireModule('whatsapp_statu
     }
 });
 
+// Webhook validation for Meta (GET)
+router.get('/webhook', async (req, res) => {
+    try {
+        const mode = req.query['hub.mode'];
+        const token = req.query['hub.verify_token'];
+        const challenge = req.query['hub.challenge'];
+
+        if (mode && token) {
+            if (mode === 'subscribe') {
+                // Search for a whatsapp tool where config contains the given verify_token.
+                const tools = await db.all("SELECT id, config FROM tools WHERE type = 'whatsapp'");
+                for (const tool of tools) {
+                    try {
+                        const config = JSON.parse(tool.config || '{}');
+                        if (config.verifyToken === token) {
+                            console.log(`[WhatsApp Webhook] Verification successful for tool: ${tool.id}`);
+                            return res.status(200).send(challenge);
+                        }
+                    } catch (e) {
+                        // ignore malformed JSON config
+                    }
+                }
+                
+                // Fallback: Check global verify token in process.env
+                if (process.env.WHATSAPP_VERIFY_TOKEN && token === process.env.WHATSAPP_VERIFY_TOKEN) {
+                    console.log(`[WhatsApp Webhook] Verification successful via global process.env.WHATSAPP_VERIFY_TOKEN`);
+                    return res.status(200).send(challenge);
+                }
+            }
+        }
+        
+        console.warn(`[WhatsApp Webhook] Verification failed. Mode: ${mode}, Token: ${token}`);
+        res.status(403).send('Forbidden');
+    } catch (error) {
+        console.error('[WhatsApp Webhook Verification] Error:', error);
+        res.status(500).send('Internal Server Error');
+    }
+});
+
+// Webhook endpoint for Meta events (POST)
+router.post('/webhook', async (req, res) => {
+    try {
+        const body = req.body;
+
+        if (body.object !== 'whatsapp_business_account') {
+            return res.sendStatus(404);
+        }
+
+        const entries = body.entry || [];
+        for (const entry of entries) {
+            const changes = entry.changes || [];
+            for (const change of changes) {
+                if (change.field !== 'messages') continue;
+
+                const value = change.value || {};
+                const metadata = value.metadata || {};
+                const phoneNumberId = metadata.phone_number_id;
+
+                if (!phoneNumberId) continue;
+
+                // Find the WhatsApp tool matching this phoneNumberId in config JSON
+                const tools = await db.all("SELECT * FROM tools WHERE type = 'whatsapp'");
+                let matchedTool = null;
+                for (const tool of tools) {
+                    try {
+                        const config = JSON.parse(tool.config || '{}');
+                        if (config.phoneNumberId === phoneNumberId) {
+                            matchedTool = tool;
+                            break;
+                        }
+                    } catch (e) { /* ignore */ }
+                }
+
+                if (!matchedTool) {
+                    console.warn(`[WhatsApp Webhook] No matching WhatsApp tool found for phoneNumberId: ${phoneNumberId}`);
+                    continue;
+                }
+
+                // Verify that this user has the official API enabled
+                const user = await db.get('SELECT whatsapp_official_api_enabled FROM users WHERE id = ?', matchedTool.user_id);
+                if (!user || user.whatsapp_official_api_enabled !== 1) {
+                    console.warn(`[WhatsApp Webhook] Matching tool found for ${phoneNumberId}, but official API is disabled for user ${matchedTool.user_id}`);
+                    continue;
+                }
+
+                // Parse messages
+                const messages = value.messages || [];
+                const contacts = value.contacts || [];
+                
+                // Build contact map for profile names
+                const contactNames = {};
+                for (const contact of contacts) {
+                    if (contact.wa_id) {
+                        contactNames[contact.wa_id] = contact.profile?.name || contact.wa_id;
+                    }
+                }
+
+                for (const msg of messages) {
+                    // Normalize the Meta incoming message to standard handling
+                    await whatsappManager.handleOfficialIncomingMessage(matchedTool, msg, contactNames);
+                }
+
+                // Parse statuses (sent, delivered, read, failed)
+                const statuses = value.statuses || [];
+                for (const status of statuses) {
+                    await whatsappManager.handleOfficialMessageStatus(matchedTool, status);
+                }
+            }
+        }
+
+        res.sendStatus(200);
+    } catch (error) {
+        console.error('[WhatsApp Webhook POST] Error processing webhook:', error);
+        res.sendStatus(200);
+    }
+});
+
 export default router;

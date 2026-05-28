@@ -28,6 +28,19 @@ import { promisify } from 'util';
 
 const execPromise = promisify(exec);
 import { messageAnalyzer } from './messageAnalyzer.js';
+import axios from 'axios';
+
+async function downloadMedia(message, type, options = {}) {
+    if (message.isOfficial) {
+        const mediaId = message.message?.imageMessage?.url 
+            || message.message?.videoMessage?.url 
+            || message.message?.audioMessage?.url 
+            || message.message?.documentMessage?.url;
+        if (!mediaId) throw new Error('No media ID found in official message');
+        return await whatsappManager.downloadOfficialMedia(mediaId, message.accessToken);
+    }
+    return await downloadMediaMessage(message, type, options);
+}
 import supportAnalyzer from './supportAnalyzer.js';
 import faqAnalyzer from './faqAnalyzer.js';
 import appointmentAnalyzer from './appointmentAnalyzer.js';
@@ -299,6 +312,64 @@ class WhatsAppManager {
                     this.statuses.set(toolId, { status: 'error', message: 'Votre plan ne permet pas de connecter WhatsApp' });
                     return { error: 'Votre plan actuel ne permet pas de connecter WhatsApp. Veuillez passer à un plan supérieur.', status: 'disconnected' };
                 }
+            }
+
+            // Official API check: initialize mock connection if enabled
+            if (user?.whatsapp_official_api_enabled === 1) {
+                console.log(`[WhatsApp] Official API enabled for user ${user.id}. Setting up mock connection.`);
+                
+                const config = tool.config ? JSON.parse(tool.config) : {};
+                const { phoneNumberId, accessToken } = config;
+                
+                if (!phoneNumberId || !accessToken) {
+                    this.statuses.set(toolId, { status: 'error', message: 'Veuillez configurer vos accès Meta API dans les paramètres.' });
+                    return { error: 'Meta API non configuré dans les paramètres du compte.', status: 'disconnected' };
+                }
+
+                const mockSock = {
+                    user: {
+                        id: config.phoneNumber ? `${config.phoneNumber}@s.whatsapp.net` : `official-${toolId}@s.whatsapp.net`,
+                        name: tool.label || 'Official API'
+                    },
+                    sendMessage: async (jid, content, options) => {
+                        return await this.sendOfficialMessage(toolId, jid, content, options);
+                    },
+                    sendPresenceUpdate: async (type, jid) => {
+                        return {};
+                    },
+                    onWhatsApp: async (jid) => {
+                        const jids = Array.isArray(jid) ? jid : [jid];
+                        return jids.map(j => ({ exists: true, jid: j }));
+                    },
+                    fetchMessageHistory: async (limit, options) => {
+                        return [];
+                    },
+                    profilePictureUrl: async (jid, type) => {
+                        return null;
+                    },
+                    logout: async () => {
+                        return {};
+                    },
+                    ev: {
+                        on: () => {},
+                        off: () => {},
+                        removeAllListeners: () => {},
+                        emit: () => {}
+                    }
+                };
+
+                this.connections.set(toolId, mockSock);
+                
+                await db.run("UPDATE tools SET status = 'connected', updated_at = CURRENT_TIMESTAMP WHERE id = ?", toolId);
+                const agent = await this.getAgentByToolId(toolId);
+                if (agent) {
+                    await db.run("UPDATE agents SET whatsapp_connected = 1, whatsapp_number = ? WHERE id = ?", config.phoneNumber || 'Official', agent.id);
+                }
+
+                this.statuses.set(toolId, { status: 'connected', message: 'Connecté (Meta Cloud API)' });
+                notifyWhatsAppStatus(toolId, { status: 'connected', message: 'Connecté (Meta Cloud API)' });
+                
+                return { message: 'Connexion Meta Cloud API réussie', status: 'connected' };
             }
 
             // If forceNew, clear the existing session first
@@ -1340,7 +1411,7 @@ class WhatsAppManager {
             let audioTranscriptionFailed = false;
             if (message.message?.imageMessage) {
                 try {
-                    const buffer = await downloadMediaMessage(message, 'buffer', {});
+                    const buffer = await downloadMedia(message, 'buffer', {});
                     const mime = message.message.imageMessage?.mimetype || 'image/jpeg';
                     const ext = mime === 'image/png' ? '.png' : '.jpg';
                     const uploadsDir = join(__dirname, '..', '..', 'uploads', 'messages');
@@ -1354,7 +1425,7 @@ class WhatsAppManager {
                 }
             } else if (message.message?.videoMessage) {
                 try {
-                    const buffer = await downloadMediaMessage(message, 'buffer', {});
+                    const buffer = await downloadMedia(message, 'buffer', {});
                     const mime = message.message.videoMessage?.mimetype || 'video/mp4';
                     const ext = mime.includes('webm') ? '.webm' : '.mp4';
                     const uploadsDir = join(__dirname, '..', '..', 'uploads', 'messages');
@@ -1368,7 +1439,7 @@ class WhatsAppManager {
                 }
             } else if (message.message?.audioMessage) {
                 try {
-                    const buffer = await downloadMediaMessage(message, 'buffer', {});
+                    const buffer = await downloadMedia(message, 'buffer', {});
                     const mime = message.message.audioMessage?.mimetype || 'audio/ogg';
                     const ext = mime === 'audio/mpeg' ? '.mp3' : '.ogg';
                     
@@ -2183,7 +2254,7 @@ class WhatsAppManager {
                 const hasImage = rawMessage?.message?.imageMessage;
                 if (hasImage && rawMessage) {
                     try {
-                        const buffer = await downloadMediaMessage(rawMessage, 'buffer', {});
+                        const buffer = await downloadMedia(rawMessage, 'buffer', {});
                         const imageBase64 = buffer.toString('base64');
                         const mimeType = rawMessage.message?.imageMessage?.mimetype || 'image/jpeg';
                         const caption = messageText === '[Image]' ? null : messageText;
@@ -4608,6 +4679,345 @@ class WhatsAppManager {
         } catch (error) {
             console.error('[WhatsApp] sendExternalMessage error:', error.message);
             throw error;
+        }
+    }
+
+    async sendOfficialMessage(toolId, recipientJid, content, options = {}) {
+        try {
+            const tool = await db.get('SELECT * FROM tools WHERE id = ?', toolId);
+            if (!tool) throw new Error('Tool not found');
+            const config = tool.config ? JSON.parse(tool.config) : {};
+            const { phoneNumberId, accessToken } = config;
+            if (!phoneNumberId || !accessToken) {
+                throw new Error('Official API credentials not configured');
+            }
+
+            // 1. Credit check
+            const agent = await db.get('SELECT user_id FROM agents WHERE tool_id = ?', toolId);
+            let userId = agent?.user_id;
+            if (!userId) {
+                userId = tool?.user_id;
+            }
+
+            if (userId) {
+                const hasCredits = await hasEnoughCredits(userId, 'whatsapp_message_sent');
+                if (!hasCredits) {
+                    console.warn(`[WhatsApp Official API] Blocked outgoing message to ${recipientJid} (User ${userId}): Insufficient credits`);
+                    throw new Error('Crédits insuffisants pour envoyer un message WhatsApp');
+                }
+            }
+
+            // 2. Anti-Ban delay (if not disabled by options)
+            if (!options?.noDelay) {
+                const delay = Math.floor(Math.random() * 2000) + 1000; // 1-3 seconds
+                console.log(`[WhatsApp Official API] Adding anti-ban jitter: ${delay}ms`);
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+
+            const to = recipientJid.split('@')[0].replace(/\D/g, '');
+
+            let payload = {
+                messaging_product: 'whatsapp',
+                recipient_type: 'individual',
+                to: to
+            };
+
+            if (content.text) {
+                payload.type = 'text';
+                payload.text = { body: content.text };
+            } else {
+                let mediaType = null;
+                let mediaData = null;
+                let caption = content.caption || undefined;
+
+                if (content.image) {
+                    mediaType = 'image';
+                    mediaData = content.image;
+                } else if (content.video) {
+                    mediaType = 'video';
+                    mediaData = content.video;
+                } else if (content.audio) {
+                    mediaType = 'audio';
+                    mediaData = content.audio;
+                } else if (content.document) {
+                    mediaType = 'document';
+                    mediaData = content.document;
+                }
+
+                if (mediaType && mediaData) {
+                    payload.type = mediaType;
+                    const mediaObject = {};
+                    if (caption) {
+                        mediaObject.caption = caption;
+                    }
+
+                    let isBuffer = Buffer.isBuffer(mediaData);
+                    let urlStr = null;
+                    if (!isBuffer && typeof mediaData === 'object' && mediaData !== null) {
+                        if (Buffer.isBuffer(mediaData.image || mediaData.video || mediaData.audio || mediaData.document)) {
+                            mediaData = mediaData.image || mediaData.video || mediaData.audio || mediaData.document;
+                            isBuffer = true;
+                        } else if (mediaData.url) {
+                            urlStr = mediaData.url;
+                        }
+                    } else if (typeof mediaData === 'string') {
+                        urlStr = mediaData;
+                    }
+
+                    if (isBuffer) {
+                        const mimeType = content.mimetype || (mediaType === 'audio' ? 'audio/ogg' : mediaType === 'image' ? 'image/jpeg' : mediaType === 'video' ? 'video/mp4' : 'application/octet-stream');
+                        const mediaId = await this.uploadOfficialMedia(config, mediaData, mimeType);
+                        mediaObject.id = mediaId;
+                    } else if (urlStr && urlStr.startsWith('http')) {
+                        mediaObject.link = urlStr;
+                    } else if (urlStr) {
+                        try {
+                            const fileBuffer = readFileSync(urlStr);
+                            const mimeType = content.mimetype || (mediaType === 'audio' ? 'audio/ogg' : mediaType === 'image' ? 'image/jpeg' : mediaType === 'video' ? 'video/mp4' : 'application/octet-stream');
+                            const mediaId = await this.uploadOfficialMedia(config, fileBuffer, mimeType);
+                            mediaObject.id = mediaId;
+                        } catch (err) {
+                            console.error('[WhatsApp Official API] Failed to read or upload local file:', err);
+                            throw err;
+                        }
+                    } else {
+                        throw new Error('Unsupported media format');
+                    }
+
+                    payload[mediaType] = mediaObject;
+                } else {
+                    throw new Error('Unsupported message content format');
+                }
+            }
+
+            const url = `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`;
+            const response = await axios.post(url, payload, {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const messageId = response.data?.messages?.[0]?.id;
+            console.log(`[WhatsApp Official API] Message sent successfully to ${to}, ID: ${messageId}`);
+
+            // 3. Deduct credits asynchronously
+            if (messageId && userId) {
+                deductCredits(userId, 'whatsapp_message_sent', 1, {
+                    whatsapp_id: messageId,
+                    jid: recipientJid,
+                    type: content.text ? 'text' : (content.image ? 'image' : 'media')
+                }).catch(err => console.error('[WhatsApp Official API] Deducting credit error:', err));
+            }
+
+            return {
+                key: {
+                    id: messageId,
+                    fromMe: true,
+                    remoteJid: recipientJid
+                },
+                message: content
+            };
+        } catch (error) {
+            console.error('[WhatsApp Official API] sendOfficialMessage error:', error.response?.data || error.message);
+            throw error;
+        }
+    }
+
+    async uploadOfficialMedia(config, buffer, mimeType, filename = 'file') {
+        const { phoneNumberId, accessToken } = config;
+        const url = `https://graph.facebook.com/v21.0/${phoneNumberId}/media`;
+        
+        const formData = new FormData();
+        const blob = new Blob([buffer], { type: mimeType });
+        formData.append('file', blob, filename);
+        formData.append('messaging_product', 'whatsapp');
+
+        const response = await axios.post(url, formData, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`,
+            }
+        });
+        
+        return response.data.id;
+    }
+
+    async downloadOfficialMedia(mediaId, accessToken) {
+        try {
+            const urlInfo = `https://graph.facebook.com/v21.0/${mediaId}`;
+            const resInfo = await axios.get(urlInfo, {
+                headers: { 'Authorization': `Bearer ${accessToken}` }
+            });
+            const mediaUrl = resInfo.data?.url;
+            if (!mediaUrl) throw new Error('Media URL not found');
+            
+            const resBinary = await axios.get(mediaUrl, {
+                headers: { 'Authorization': `Bearer ${accessToken}` },
+                responseType: 'arraybuffer'
+            });
+            return Buffer.from(resBinary.data);
+        } catch (error) {
+            console.error('[WhatsApp Official API] downloadOfficialMedia error:', error.response?.data || error.message);
+            throw error;
+        }
+    }
+
+    async handleOfficialIncomingMessage(tool, msg, contactNames = {}) {
+        try {
+            const toolId = tool.id;
+            const config = tool.config ? JSON.parse(tool.config) : {};
+            const { accessToken } = config;
+            if (!accessToken) {
+                console.warn(`[WhatsApp Official API] No access token for tool: ${toolId}`);
+                return;
+            }
+
+            const from = msg.from;
+            const messageId = msg.id;
+            const timestamp = parseInt(msg.timestamp);
+            const type = msg.type;
+            
+            const remoteJid = `${from}@s.whatsapp.net`;
+            const pushName = contactNames[from] || from;
+
+            const simulatedMessage = {
+                isOfficial: true,
+                accessToken: accessToken,
+                key: {
+                    remoteJid: remoteJid,
+                    fromMe: false,
+                    id: messageId
+                },
+                pushName: pushName,
+                messageTimestamp: timestamp,
+                message: {}
+            };
+
+            if (type === 'text') {
+                simulatedMessage.message = {
+                    conversation: msg.text?.body || ''
+                };
+            } else if (type === 'image') {
+                simulatedMessage.message = {
+                    imageMessage: {
+                        caption: msg.image?.caption || '',
+                        mimetype: msg.image?.mime_type,
+                        url: msg.image?.id
+                    }
+                };
+            } else if (type === 'video') {
+                simulatedMessage.message = {
+                    videoMessage: {
+                        caption: msg.video?.caption || '',
+                        mimetype: msg.video?.mime_type,
+                        url: msg.video?.id
+                    }
+                };
+            } else if (type === 'audio') {
+                simulatedMessage.message = {
+                    audioMessage: {
+                        mimetype: msg.audio?.mime_type,
+                        url: msg.audio?.id
+                    }
+                };
+            } else if (type === 'document') {
+                simulatedMessage.message = {
+                    documentMessage: {
+                        caption: msg.document?.caption || '',
+                        mimetype: msg.document?.mime_type,
+                        url: msg.document?.id
+                    }
+                };
+            } else if (type === 'location') {
+                simulatedMessage.message = {
+                    locationMessage: {
+                        degreesLatitude: msg.location?.latitude,
+                        degreesLongitude: msg.location?.longitude,
+                        name: msg.location?.name
+                    }
+                };
+            } else if (type === 'button') {
+                simulatedMessage.message = {
+                    buttonsResponseMessage: {
+                        selectedButtonId: msg.button?.payload
+                    }
+                };
+            } else if (type === 'interactive') {
+                const interactiveType = msg.interactive?.type;
+                if (interactiveType === 'button_reply') {
+                    simulatedMessage.message = {
+                        buttonsResponseMessage: {
+                            selectedButtonId: msg.interactive?.button_reply?.id
+                        }
+                    };
+                } else if (interactiveType === 'list_reply') {
+                    simulatedMessage.message = {
+                        listResponseMessage: {
+                            singleSelectReply: {
+                                selectedRowId: msg.interactive?.list_reply?.id
+                            }
+                        }
+                    };
+                }
+            } else {
+                simulatedMessage.message = {
+                    conversation: `[Message: ${type}]`
+                };
+            }
+
+            if (msg.context?.id) {
+                simulatedMessage.message.extendedTextMessage = {
+                    text: msg.text?.body || '',
+                    contextInfo: {
+                        stanzaId: msg.context.id,
+                        participant: `${msg.context.from}@s.whatsapp.net`,
+                        quotedMessage: {
+                            conversation: '[Quoted Message]'
+                        }
+                    }
+                };
+            }
+
+            console.log(`[WhatsApp Official API] Simulating Baileys message for incoming message ID: ${messageId}`);
+            
+            const sock = this.connections.get(toolId);
+            await this.handleIncomingMessage(toolId, sock, simulatedMessage, 'notify');
+        } catch (error) {
+            console.error('[WhatsApp Official API] handleOfficialIncomingMessage error:', error);
+        }
+    }
+
+    async handleOfficialMessageStatus(tool, status) {
+        try {
+            const message = await db.get("SELECT * FROM messages WHERE whatsapp_id = ?", status.id);
+            if (message) {
+                await db.run("UPDATE messages SET status = ? WHERE id = ?", status.status, message.id);
+                
+                const agent = await db.get("SELECT user_id FROM conversations c JOIN agents a ON c.agent_id = a.id WHERE c.id = ?", message.conversation_id);
+                if (agent?.user_id) {
+                    void notifyConversationUpdate(message.conversation_id, {
+                        ...message,
+                        status: status.status
+                    }, agent.user_id);
+                }
+            }
+
+            const recipient = await db.get("SELECT * FROM campaign_recipients WHERE whatsapp_message_id = ?", status.id);
+            if (recipient) {
+                let recipientStatus = 'sent';
+                if (status.status === 'delivered') recipientStatus = 'delivered';
+                else if (status.status === 'read') recipientStatus = 'read';
+                else if (status.status === 'failed') recipientStatus = 'failed';
+                
+                await db.run(
+                    "UPDATE campaign_recipients SET status = ?, error_message = ? WHERE id = ?", 
+                    recipientStatus, 
+                    status.errors ? JSON.stringify(status.errors) : null,
+                    recipient.id
+                );
+            }
+        } catch (error) {
+            console.error('[WhatsApp Official API] handleOfficialMessageStatus error:', error);
         }
     }
 }
