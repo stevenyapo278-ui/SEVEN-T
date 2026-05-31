@@ -79,6 +79,65 @@ function loadProductImageBuffer(url) {
     }
 }
 
+/**
+ * Resolves spintax patterns like {Bonjour|Salut|Hello} and applies
+ * subtle micro-randomization to spaces and punctuation to defeat
+ * message fingerprinting algorithms of WhatsApp/Meta.
+ */
+function applyAntiBanRandomization(text) {
+    if (!text || typeof text !== 'string') return text;
+
+    let result = text;
+
+    // 1. Process Spintax {Option A|Option B|Option C}
+    const spintaxPattern = /\{([^{}]+)\}/g;
+    let matches;
+    while ((matches = spintaxPattern.exec(result)) !== null) {
+        const choices = matches[1].split('|');
+        const randomChoice = choices[Math.floor(Math.random() * choices.length)];
+        result = result.replace(matches[0], () => randomChoice);
+        // Reset index to re-evaluate on the updated string
+        spintaxPattern.lastIndex = 0;
+    }
+
+    // 2. Micro-randomization of spaces (replace standard spaces with non-breaking spaces randomly, e.g. 10% chance)
+    const words = result.split(' ');
+    if (words.length > 3) {
+        result = words.map((word, idx) => {
+            if (idx === words.length - 1) return word;
+            // 10% chance of using a non-breaking space (\u00A0) instead of standard space
+            return Math.random() < 0.10 ? word + '\u00A0' : word + ' ';
+        }).join('');
+    }
+
+    // 3. Subtle micro-randomization of ending punctuation / emojis
+    // We only apply this to normal texts, avoiding links or numbers at the end
+    const lastChar = result.slice(-1);
+    const endingCharChoices = ['.', '!', '', ' '];
+    const endingEmojiChoices = [' 😊', ' 🙏', ' 👍', ' ✨', ''];
+    
+    // Check if the text does not end with a URL or number or typical media tag
+    const isSafeForEndingRandomization = !/(https?:\/\/[^\s]+)$/.test(result) && !/[0-9]$/.test(result);
+    
+    if (isSafeForEndingRandomization) {
+        // Randomly modify or append punctuation if it ends with typical sentence punctuation
+        if (['.', '!', '?'].includes(lastChar)) {
+            // 30% chance to slightly tweak the ending punctuation
+            if (Math.random() < 0.3) {
+                const randomPunc = endingCharChoices[Math.floor(Math.random() * endingCharChoices.length)];
+                result = result.slice(0, -1) + randomPunc;
+            }
+        }
+        
+        // 15% chance to append a small, positive emoji at the end
+        if (Math.random() < 0.15) {
+            const randomEmoji = endingEmojiChoices[Math.floor(Math.random() * endingEmojiChoices.length)];
+            result += randomEmoji;
+        }
+    }
+
+    return result.trim();
+}
 
 // Silent logger for Baileys
 const silentLogger = {
@@ -207,6 +266,7 @@ class WhatsAppManager {
         this.sentByAiIds = new Set(); // whatsapp_id -> boolean (messages we sent, to ignore in handleOutgoingMessage)
         this._queueDrainHandlerSet = false;
         this.redis = createRedisClient();
+        this.outgoingQueues = new Map(); // toolId -> Promise (queues for sequential outgoing messages)
     }
 
     /**
@@ -289,6 +349,7 @@ class WhatsAppManager {
         this.lastQrLogTime.delete(toolId);
         this.statuses.delete(toolId);
         this.connectingInProgress.delete(toolId);
+        this.outgoingQueues.delete(toolId);
     }
 
     async connect(toolId, forceNew = false) {
@@ -483,10 +544,31 @@ class WhatsAppManager {
             // Wrap sendMessage to check and deduct credits
             const originalSendMessage = sock.sendMessage.bind(sock);
             sock.sendMessage = async (jid, content, options) => {
-                let userId = null;
-                const isActualMessage = content && (content.text || content.image || content.audio || content.video || content.document || content.template || content.interactive || content.contacts);
+                const isActualMessage = content && (
+                    content.text || 
+                    content.image || 
+                    content.audio || 
+                    content.video || 
+                    content.document || 
+                    content.template || 
+                    content.interactive || 
+                    content.contacts
+                );
 
-                if (isActualMessage) {
+                if (!isActualMessage) {
+                    return await originalSendMessage(jid, content, options);
+                }
+
+                // Initialize queue for this tool if not present
+                if (!this.outgoingQueues.has(toolId)) {
+                    this.outgoingQueues.set(toolId, Promise.resolve());
+                }
+
+                const currentQueue = this.outgoingQueues.get(toolId);
+
+                // Chain the new message sending function to the queue
+                const sendPromise = currentQueue.then(async () => {
+                    let userId = null;
                     try {
                         const agent = await db.get('SELECT user_id FROM agents WHERE tool_id = ?', toolId);
                         userId = agent?.user_id;
@@ -506,28 +588,75 @@ class WhatsAppManager {
                         if (e.message.includes('Crédits insuffisants')) throw e;
                         console.error('[WhatsApp] Checking credits error:', e);
                     }
-                }
 
-                // Add random jitter (Anti-Ban behavior) for outgoing messages
-                if (isActualMessage && !options?.noDelay) {
-                    const delay = Math.floor(Math.random() * 2000) + 1000; // 1-3 seconds
-                    console.log(`[WhatsApp] Adding anti-ban jitter: ${delay}ms`);
-                    await new Promise(resolve => setTimeout(resolve, delay));
-                }
+                    // Apply spintax and micro-randomization to text or caption to prevent content fingerprints
+                    if (content.text && typeof content.text === 'string') {
+                        content.text = applyAntiBanRandomization(content.text);
+                    } else if (content.text && typeof content.text.text === 'string') {
+                        content.text.text = applyAntiBanRandomization(content.text.text);
+                    }
+                    if (content.caption && typeof content.caption === 'string') {
+                        content.caption = applyAntiBanRandomization(content.caption);
+                    }
 
-                // Send the actual message
-                const result = await originalSendMessage(jid, content, options);
+                    // Add simulation of presence (typing or recording audio)
+                    if (!options?.noDelay) {
+                        try {
+                            const presenceType = (content.audio || content.audioMessage) ? 'recording' : 'composing';
+                            await sock.sendPresenceUpdate(presenceType, jid);
+                        } catch (e) {
+                            console.warn(`[WhatsApp] Could not send presence update:`, e.message);
+                        }
 
-                // Deduct credits asynchronously if successful
-                if (isActualMessage && result?.key?.id && userId) {
-                    deductCredits(userId, 'whatsapp_message_sent', 1, {
-                        whatsapp_id: result.key.id,
-                        jid: jid,
-                        type: content.text ? 'text' : (content.image ? 'image' : 'media')
-                    }).catch(err => console.error('[WhatsApp] Deducting credit error:', err));
-                }
+                        // Human-like delay: baseline 3-5 seconds + extra based on message length (e.g. 40ms per character)
+                        let textLength = 0;
+                        if (typeof content.text === 'string') {
+                            textLength = content.text.length;
+                        } else if (content.text && typeof content.text.text === 'string') {
+                            textLength = content.text.text.length;
+                        } else if (content.caption) {
+                            textLength = content.caption.length;
+                        }
 
-                return result;
+                        const baselineDelay = Math.floor(Math.random() * 2000) + 3000; // 3-5 seconds
+                        const typingSpeedDelay = Math.min(textLength * 40, 8000); // max 8s extra delay
+                        const delay = baselineDelay + typingSpeedDelay;
+
+                        console.log(`[WhatsApp] Simulating presence/typing (${delay}ms) to ${jid}`);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+
+                        try {
+                            await sock.sendPresenceUpdate('paused', jid);
+                        } catch (e) {}
+                    }
+
+                    // Send the actual message
+                    const result = await originalSendMessage(jid, content, options);
+
+                    // Deduct credits asynchronously if successful
+                    if (result?.key?.id && userId) {
+                        deductCredits(userId, 'whatsapp_message_sent', 1, {
+                            whatsapp_id: result.key.id,
+                            jid: jid,
+                            type: content.text ? 'text' : (content.image ? 'image' : 'media')
+                        }).catch(err => console.error('[WhatsApp] Deducting credit error:', err));
+                    }
+
+                    // Post-send cooldown jitter to avoid consecutive burst triggers
+                    if (!options?.noDelay) {
+                        const cooldown = Math.floor(Math.random() * 4000) + 2000; // 2-6 seconds
+                        console.log(`[WhatsApp] Post-send cooldown: ${cooldown}ms`);
+                        await new Promise(resolve => setTimeout(resolve, cooldown));
+                    }
+
+                    return result;
+                });
+
+                // Update the queue to chain off the completion of sendPromise (even on failure)
+                this.outgoingQueues.set(toolId, sendPromise.catch(() => {}));
+
+                // Return the actual result (or propagate error) to the caller
+                return await sendPromise;
             };
 
             this.stores.set(toolId, store);
