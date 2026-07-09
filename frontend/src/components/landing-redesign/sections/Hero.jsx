@@ -79,6 +79,7 @@ export const Hero = () => {
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.8, delay: 1 }}
           className="mb-6 flex flex-wrap justify-center gap-x-[0.25em] gap-y-1 font-manrope text-4xl font-medium tracking-tighter leading-[1.1] sm:text-6xl md:text-7xl lg:text-8xl md:mb-8 md:gap-x-[0.3em] md:gap-y-2"
+          id="hero-heading"
         >
           <span className="bg-gradient-to-b from-white via-white to-white/50 bg-clip-text text-transparent opacity-50">
             Vendez

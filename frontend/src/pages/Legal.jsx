@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Shield, FileText, Scale, Cookie, Mail } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from '../contexts/ThemeContext'
+import { Helmet } from 'react-helmet-async'
 
 // Company info - Update these for your business
 const COMPANY_INFO = {
@@ -46,6 +47,10 @@ export default function Legal() {
 
   return (
     <div className="min-h-screen bg-space-950">
+      <Helmet>
+        <title>{activeTab === 'terms' ? 'CGU' : activeTab === 'privacy' ? 'Confidentialité' : 'Mentions Légales'} | SEVEN-T</title>
+        <meta name="description" content="Informations légales, conditions générales d'utilisation et politique de confidentialité de SEVEN-T." />
+      </Helmet>
       {/* Header */}
       <header className="border-b border-space-700 sticky top-0 z-50 bg-space-950/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -369,7 +374,7 @@ function PrivacyContent() {
       <h2>9. Réclamation</h2>
       <p>
         Vous pouvez déposer une réclamation auprès de la CNIL :{' '}
-        <a href="https://www.cnil.fr" target="_blank" rel="noopener">www.cnil.fr</a>
+        <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">www.cnil.fr</a>
       </p>
 
       <h2>10. Contact DPO</h2>
@@ -564,10 +569,10 @@ function CookiesContent() {
       <h3>4.1 Via votre navigateur</h3>
       <p>Vous pouvez gérer ou supprimer les données du site (cookies et stockage local) via les paramètres de votre navigateur :</p>
       <ul>
-        <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener">Chrome</a></li>
-        <li><a href="https://support.mozilla.org/fr/kb/cookies-informations-sites-enregistrent" target="_blank" rel="noopener">Firefox</a></li>
-        <li><a href="https://support.apple.com/fr-fr/guide/safari/sfri11471/mac" target="_blank" rel="noopener">Safari</a></li>
-        <li><a href="https://support.microsoft.com/fr-fr/microsoft-edge/supprimer-les-cookies-dans-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener">Edge</a></li>
+        <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener noreferrer">Chrome</a></li>
+        <li><a href="https://support.mozilla.org/fr/kb/cookies-informations-sites-enregistrent" target="_blank" rel="noopener noreferrer">Firefox</a></li>
+        <li><a href="https://support.apple.com/fr-fr/guide/safari/sfri11471/mac" target="_blank" rel="noopener noreferrer">Safari</a></li>
+        <li><a href="https://support.microsoft.com/fr-fr/microsoft-edge/supprimer-les-cookies-dans-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener noreferrer">Edge</a></li>
       </ul>
 
       <h3>4.2 Conséquences de la suppression du stockage local</h3>
@@ -648,8 +653,8 @@ function LegalMentionsContent() {
       <h2>8. Crédits</h2>
       <ul>
         <li>Design et développement : {COMPANY_INFO.legalName}</li>
-        <li>Icônes : <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide Icons</a></li>
-        <li>Police : <a href="https://rsms.me/inter/" target="_blank" rel="noopener">Inter</a></li>
+        <li>Icônes : <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide Icons</a></li>
+        <li>Police : <a href="https://rsms.me/inter/" target="_blank" rel="noopener noreferrer">Inter</a></li>
       </ul>
     </>
   )

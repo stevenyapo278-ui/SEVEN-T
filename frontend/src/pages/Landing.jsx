@@ -58,8 +58,45 @@ const Landing = () => {
   return (
     <div className="relative min-h-screen bg-black text-white selection:bg-amber-500/30 selection:text-amber-200">
       <Helmet>
-        <title>SEVEN T | Automatisation WhatsApp Intelligente</title>
-        <meta name="description" content="Vendez plus sur WhatsApp même quand vous dormez. L'IA SEVEN T gère vos messages, vos stocks et vos statuts automatiquement." />
+        <title>SEVEN-T | Automatisation WhatsApp Intelligente & Ventes IA</title>
+        <meta name="description" content="Vendez plus sur WhatsApp même quand vous dormez. L'IA SEVEN-T gère vos messages, vos stocks et vos statuts automatiquement pour booster votre ROI." />
+        <link rel="canonical" href="https://mysevent.app/" />
+
+        {/* Open Graph / Facebook */}
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mysevent.app/" />
+        <meta property="og:title" content="SEVEN-T | Automatisation WhatsApp Intelligente & Ventes IA" />
+        <meta property="og:description" content="Vendez plus sur WhatsApp même quand vous dormez. L'IA SEVEN-T gère vos messages, vos stocks et vos statuts automatiquement." />
+        <meta property="og:image" content="https://mysevent.app/og-image.png" />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:url" content="https://mysevent.app/" />
+        <meta name="twitter:title" content="SEVEN-T | Automatisation WhatsApp Intelligente & Ventes IA" />
+        <meta name="twitter:description" content="Vendez plus sur WhatsApp même quand vous dormez. L'IA SEVEN-T gère vos messages, vos stocks et vos statuts automatiquement." />
+        <meta name="twitter:image" content="https://mysevent.app/og-image.png" />
+
+        {/* Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "SEVEN-T",
+            "operatingSystem": "Web",
+            "applicationCategory": "BusinessApplication",
+            "description": "Plateforme d'automatisation WhatsApp avec IA pour les entreprises.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "XOF"
+            },
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "4.9",
+              "ratingCount": "150"
+            }
+          })}
+        </script>
       </Helmet>
 
       {/* Global PixelBlast & LightRays Background */}

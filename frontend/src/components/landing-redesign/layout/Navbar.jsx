@@ -29,7 +29,7 @@ export const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="flex shrink-0 items-center gap-2 cursor-pointer group/logo">
             <div className="relative flex items-center justify-center">
-               <img src="/logo.svg" alt="SEVEN T" className="h-6 w-auto object-contain" />
+               <img src="/logo.svg" alt="SEVEN-T - Automatisation WhatsApp" className="h-6 w-auto object-contain" />
               <div className="absolute -inset-1 bg-amber-500/10 blur-md rounded-full opacity-0 group-hover/logo:opacity-100 transition-opacity duration-500" />
             </div>
             <span className="text-sm font-bold tracking-tight text-white font-manrope uppercase">
