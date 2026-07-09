@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import AnimatedBackground from '../components/AnimatedBackground'
 import { useTheme } from '../contexts/ThemeContext'
 import toast from 'react-hot-toast'
+import { Helmet } from 'react-helmet-async'
 
 const GOOGLE_LOGIN_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') ? `${import.meta.env.VITE_API_URL}/auth/google` : '/api/auth/google'
 
@@ -101,6 +102,10 @@ export default function Login() {
       }`}
       style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
     >
+      <Helmet>
+        <title>Connexion | SEVEN-T</title>
+        <meta name="description" content="Connectez-vous à votre tableau de bord SEVEN-T pour gérer vos agents IA et vos conversations WhatsApp." />
+      </Helmet>
       <AnimatedBackground />
 
       <motion.div 

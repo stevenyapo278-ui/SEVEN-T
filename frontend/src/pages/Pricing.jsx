@@ -154,8 +154,9 @@ export default function Pricing() {
       isDark ? 'bg-space-950 text-gray-100' : 'bg-white text-gray-900'
     }`}>
       <Helmet>
-        <title>Tarifs & Abonnements | SEVEN T</title>
-        <meta name="description" content="Découvrez nos forfaits flexibles pour automatiser votre service client WhatsApp avec l'IA. Essai gratuit, sans engagement." />
+        <title>Tarifs & Abonnements | SEVEN-T</title>
+        <meta name="description" content="Découvrez nos forfaits flexibles pour automatiser vos ventes et votre service client WhatsApp avec l'IA. Essai gratuit, sans engagement." />
+        <link rel="canonical" href="https://mysevent.app/pricing" />
       </Helmet>
 
       {/* Header */}

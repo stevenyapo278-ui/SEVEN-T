@@ -28,7 +28,7 @@ export const Footer = () => {
             <div>
               <Link to="/" className="items-center gap-3 mb-6 group inline-flex">
                 <div className="relative flex items-center justify-center">
-                  <img src="/logo.svg" alt="SEVEN T" className="h-8 w-auto object-contain" />
+                  <img src="/logo.svg" alt="SEVEN-T - Automatisation WhatsApp" className="h-8 w-auto object-contain" />
                   <div className="absolute -inset-2 bg-amber-500/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </div>
                 <span className="text-2xl font-bold tracking-tight text-white font-manrope">

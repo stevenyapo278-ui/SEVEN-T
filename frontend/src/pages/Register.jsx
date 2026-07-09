@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import AnimatedBackground from '../components/AnimatedBackground'
 import { useTheme } from '../contexts/ThemeContext'
 import toast from 'react-hot-toast'
+import { Helmet } from 'react-helmet-async'
 
 // Logo du SaaS (fichier public/logo.svg)
 const Logo = () => (
@@ -174,6 +175,10 @@ export default function Register() {
     <div className={`min-h-screen flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300 ${
       isDark ? 'bg-space-950/50' : 'bg-gray-50'
     }`}>
+      <Helmet>
+        <title>Inscription | SEVEN-T</title>
+        <meta name="description" content="Créez votre compte SEVEN-T et commencez à automatiser vos ventes sur WhatsApp avec l'intelligence artificielle. Essai gratuit." />
+      </Helmet>
       <AnimatedBackground />
 
       <motion.div 

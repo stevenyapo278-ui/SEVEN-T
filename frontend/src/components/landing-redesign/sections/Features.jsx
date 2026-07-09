@@ -143,7 +143,7 @@ export const Features = () => {
               <BotIcon className="h-5 w-5 text-amber-500 md:h-6 md:w-6" />
             </div>
 
-            <h2 className="mt-4 mb-4 font-manrope text-2xl font-semibold tracking-tight text-white leading-[1.2] sm:text-3xl md:mt-6 md:mb-6 md:text-4xl">
+            <h2 id="features-heading" className="mt-4 mb-4 font-manrope text-2xl font-semibold tracking-tight text-white leading-[1.2] sm:text-3xl md:mt-6 md:mb-6 md:text-4xl">
               Intelligence Conversationnelle Augmentée
             </h2>
 
