@@ -7,6 +7,7 @@ import { MobileStatsSection } from "../components/landing-redesign/sections/Mobi
 import { GridCards } from "../components/landing-redesign/sections/GridCards";
 import { Testimonials } from "../components/landing-redesign/sections/Testimonials";
 import { Pricing } from "../components/landing-redesign/sections/Pricing";
+import { FAQ } from "../components/landing-redesign/sections/FAQ";
 import { Footer } from "../components/landing-redesign/layout/Footer";
 import PixelBlast from "../components/landing-redesign/shared/PixelBlast";
 import LightRays from "../components/landing-redesign/shared/LightRays";
@@ -187,6 +188,7 @@ const Landing = () => {
 
           <Pricing plans={plans} />
 
+          <FAQ />
           
           {/* Final CTA */}
           <section className="py-32 px-6 text-center relative overflow-hidden">

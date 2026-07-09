@@ -1,0 +1,25 @@
+# SEVEN-T: AI-Powered WhatsApp Automation & Sales Ecosystem
+
+SEVEN-T is a leading SaaS platform designed to transform customer relationships and automate sales processes via WhatsApp. Combining AI (Gemini/GPT-4o), integrated CRM, and advanced automation, SEVEN-T enables businesses to manage thousands of conversations with a highly personalized experience.
+
+## Core Features
+
+- **AI & RAG (Retrieval Augmented Generation)**: Train agents with your own documents (PDF, text) for accurate, data-driven responses.
+- **Omnichannel WhatsApp Hub**: Connect multiple numbers, manage media (images, voice notes), and support seamless human handoff.
+- **CRM & Sales Automation**: Kanban pipeline, automated order detection, and proactive follow-ups (Relance IA).
+- **Analytics & Reporting**: Holistic dashboard showing ROI, conversion rates, and daily briefings.
+- **Flow Builder**: Visual drag-and-drop tool to create complex customer journeys and sales tunnels.
+
+## Target Market
+Primary focus on the African market (Senegal, Ivory Coast, Cameroon, Gabon, etc.), providing localized conversational AI standards.
+
+## Official Links
+- Home: https://mysevent.app
+- Pricing: https://mysevent.app/pricing
+- Registration: https://mysevent.app/register
+- Support: https://wa.me/2250705198019
+
+## Technical Stack
+- Frontend: React (Vite), Tailwind CSS
+- Backend: Node.js, Express, PostgreSQL, Redis
+- AI Models: Google Gemini 1.5, OpenAI GPT-4o
