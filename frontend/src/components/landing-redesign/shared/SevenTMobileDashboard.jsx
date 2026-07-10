@@ -49,7 +49,7 @@ const SevenTMobileDashboard = () => {
             <Search className="w-4 h-4" />
           </div>
           <div className="w-9 h-9 rounded-full overflow-hidden ring-1 ring-amber-500/30 shadow-lg cursor-pointer">
-             <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SevenT" alt="avatar" className="w-full h-full object-cover bg-zinc-900" />
+             <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SevenT" alt="Agent IA SEVEN-T" className="w-full h-full object-cover bg-zinc-900" />
           </div>
         </div>
       </div>

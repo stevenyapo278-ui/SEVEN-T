@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Minus, HelpCircle } from "lucide-react";
+import { Plus, Minus, HelpCircle, ArrowRight } from "lucide-react";
 import { cn } from "../../../utils/cn";
 import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 
 const faqs = [
   {
@@ -114,6 +115,18 @@ export const FAQ = () => {
           {faqs.map((faq, index) => (
             <FAQItem key={index} faq={faq} index={index} />
           ))}
+        </div>
+
+        {/* Internal Link to Pricing */}
+        <div className="mt-12 text-center">
+          <p className="text-zinc-500 text-sm mb-4">Vous avez d'autres questions ?</p>
+          <Link
+            to="/pricing"
+            className="inline-flex items-center gap-2 text-amber-500 hover:text-amber-400 font-medium transition-colors group"
+          >
+            Consulter nos tarifs et forfaits
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          </Link>
         </div>
       </div>
     </section>

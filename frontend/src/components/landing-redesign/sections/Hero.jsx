@@ -107,7 +107,7 @@ export const Hero = () => {
           transition={{ duration: 0.8, delay: 1.2 }}
           className="mx-auto mb-10 max-w-2xl font-manrope text-lg font-medium leading-relaxed tracking-normal text-gray-300 md:text-2xl md:mb-12 md:max-w-3xl"
         >
-          Boostez vos ventes avec SEVEN-T, le premier **SaaS de CRM et d'automatisation WhatsApp par IA en Afrique**.
+          Boostez vos ventes avec SEVEN-T, le premier <strong>SaaS de CRM et d'automatisation WhatsApp par IA en Afrique</strong>.
           Notre assistant intelligent qualifie vos leads, gère vos stocks et automatise vos processus de vente 24h/24.
         </motion.p>
 

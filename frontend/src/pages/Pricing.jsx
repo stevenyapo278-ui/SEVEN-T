@@ -157,15 +157,35 @@ export default function Pricing() {
         <title>Tarifs & Abonnements | SEVEN-T</title>
         <meta name="description" content="Découvrez nos forfaits flexibles pour automatiser vos ventes et votre service client WhatsApp avec l'IA. Essai gratuit, sans engagement." />
         <link rel="canonical" href="https://mysevent.app/pricing" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Accueil",
+                "item": "https://mysevent.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tarifs",
+                "item": "https://mysevent.app/pricing"
+              }
+            ]
+          })}
+        </script>
       </Helmet>
 
       {/* Header */}
       <div className="text-center mb-10">
-        <h1 className={`text-3xl md:text-4xl font-black tracking-tight bg-clip-text text-transparent ${
+        <h2 className={`text-3xl md:text-4xl font-black tracking-tight bg-clip-text text-transparent ${
           isDark ? 'bg-gradient-to-r from-white to-gray-400' : 'bg-gradient-to-r from-gray-900 to-gray-600'
         }`}>
           Choisissez votre plan
-        </h1>
+        </h2>
         <p className="text-gray-400 mt-2 text-sm max-w-xl mx-auto">
           Tous les plans incluent l'assistant IA WhatsApp. Choisissez selon votre volume et vos besoins.
         </p>
@@ -231,7 +251,7 @@ export default function Pricing() {
                     <Icon size={18} />
                   </div>
                   <div>
-                    <h2 className={`font-bold text-base ${isDark ? 'text-white' : 'text-gray-900'}`}>{plan.display_name}</h2>
+                    <h3 className={`font-bold text-base ${isDark ? 'text-white' : 'text-gray-900'}`}>{plan.display_name}</h3>
                     <p className="text-xs text-gray-500">{plan.description}</p>
                   </div>
                 </div>

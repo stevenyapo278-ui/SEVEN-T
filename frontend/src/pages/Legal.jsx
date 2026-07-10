@@ -50,6 +50,26 @@ export default function Legal() {
       <Helmet>
         <title>{activeTab === 'terms' ? 'CGU' : activeTab === 'privacy' ? 'Confidentialité' : 'Mentions Légales'} | SEVEN-T</title>
         <meta name="description" content="Informations légales, conditions générales d'utilisation et politique de confidentialité de SEVEN-T." />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Accueil",
+                "item": "https://mysevent.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Légal",
+                "item": "https://mysevent.app/legal"
+              }
+            ]
+          })}
+        </script>
       </Helmet>
       {/* Header */}
       <header className="border-b border-space-700 sticky top-0 z-50 bg-space-950/80 backdrop-blur-md">

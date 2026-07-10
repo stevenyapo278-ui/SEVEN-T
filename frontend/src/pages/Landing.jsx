@@ -9,6 +9,7 @@ import { Testimonials } from "../components/landing-redesign/sections/Testimonia
 import { Pricing } from "../components/landing-redesign/sections/Pricing";
 import { FAQ } from "../components/landing-redesign/sections/FAQ";
 import { Footer } from "../components/landing-redesign/layout/Footer";
+import { SocialShare } from "../components/landing-redesign/shared/SocialShare";
 import PixelBlast from "../components/landing-redesign/shared/PixelBlast";
 import LightRays from "../components/landing-redesign/shared/LightRays";
 import MouseGlow from "../components/landing-redesign/shared/MouseGlow";
@@ -85,17 +86,35 @@ const Landing = () => {
             "name": "SEVEN-T",
             "operatingSystem": "Web",
             "applicationCategory": "BusinessApplication",
-            "description": "Plateforme d'automatisation WhatsApp avec IA pour les entreprises.",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "XOF"
-            },
+            "description": "Plateforme d'automatisation WhatsApp avec IA pour les entreprises en Afrique. Gérez vos leads, automatisez vos ventes et fidélisez vos clients.",
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Plan Starter",
+                "price": "10000",
+                "priceCurrency": "XOF"
+              },
+              {
+                "@type": "Offer",
+                "name": "Plan Pro",
+                "price": "25000",
+                "priceCurrency": "XOF"
+              }
+            ],
             "aggregateRating": {
               "@type": "AggregateRating",
               "ratingValue": "4.9",
-              "ratingCount": "150"
-            }
+              "ratingCount": "150",
+              "bestRating": "5",
+              "worstRating": "1"
+            },
+            "featureList": [
+              "Automatisation WhatsApp IA",
+              "CRM Intégré",
+              "Gestion de catalogue",
+              "Relances intelligentes",
+              "Tableaux de bord analytiques"
+            ]
           })}
         </script>
       </Helmet>
@@ -189,6 +208,8 @@ const Landing = () => {
           <Pricing plans={plans} />
 
           <FAQ />
+
+          <SocialShare />
           
           {/* Final CTA */}
           <section className="py-32 px-6 text-center relative overflow-hidden">

@@ -47,7 +47,7 @@ const ChatInterface = () => {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-white/5 bg-white/[0.02] p-5">
             <div>
-              <h4 className="font-sans text-sm font-normal tracking-wide text-white">Assistant IA Actif</h4>
+              <h3 className="font-sans text-sm font-normal tracking-wide text-white">Assistant IA Actif</h3>
               <div className="mt-1 flex items-center gap-2">
                 <span className="relative flex h-2 w-2 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
@@ -149,7 +149,7 @@ export const Features = () => {
 
             <div className="space-y-4 font-sans text-base leading-relaxed text-gray-400 md:space-y-6 md:text-lg">
               <p>
-                Transformez votre numéro WhatsApp en une machine de vente autonome. Nos agents IA qualifient vos prospects, répondent aux questions complexes et concluent des ventes sans aucune intervention humaine.
+                Transformez votre numéro WhatsApp en une <strong>machine de vente autonome</strong>. Nos agents IA qualifient vos prospects, répondent aux questions complexes et concluent des ventes sans aucune intervention humaine.
               </p>
               <p>
                 Connectez vos catalogues produits et laissez l'IA gérer les stocks, les commandes et les paiements directement dans le chat. Une expérience fluide qui multiplie vos taux de conversion.
