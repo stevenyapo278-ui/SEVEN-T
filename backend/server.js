@@ -20,6 +20,7 @@ import {
 } from './middleware/security.js';
 import { authenticateToken, JWT_SECRET } from './middleware/auth.js';
 import jwt from 'jsonwebtoken';
+import { v4 as uuidv4 } from 'uuid';
 
 // Routes
 import authRoutes from './routes/auth.js';
@@ -311,6 +312,26 @@ app.get('/api/plans', async (req, res) => {
         if (!res.headersSent) {
             return res.status(200).json({ plans: [] });
         }
+    }
+});
+
+// Public route to submit a demo request
+app.post('/api/demo-requests', async (req, res) => {
+    try {
+        const { name, email, phone, company, message } = req.body || {};
+        if (!name || !email) {
+            return res.status(400).json({ error: 'Le nom et l\'adresse email sont requis.' });
+        }
+        const id = uuidv4();
+        await db.run(
+            `INSERT INTO demo_requests (id, name, email, phone, company, message, status)
+             VALUES (?, ?, ?, ?, ?, ?, 'pending')`,
+            id, name, email, phone || null, company || null, message || null
+        );
+        res.json({ success: true, message: 'Votre demande de démo a bien été enregistrée.' });
+    } catch (error) {
+        console.error('POST /api/demo-requests error:', error.message);
+        res.status(500).json({ error: 'Erreur serveur lors de l\'enregistrement de votre demande.' });
     }
 });
 

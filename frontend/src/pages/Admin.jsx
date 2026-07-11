@@ -43,7 +43,8 @@ import {
   Ticket,
   Info,
   Database,
-  Smartphone
+  Smartphone,
+  Mail
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import DatePicker from 'react-datepicker'
@@ -58,6 +59,7 @@ import {
   PlansContent, 
   CouponsContent, 
   AuditLogsContent, 
+  DemoRequestsContent,
   getCreditsForPlan,
   PLAN_MODULES,
   UserModal,
@@ -162,7 +164,7 @@ export default function Admin() {
     if (adminCaps.canViewStats || adminCaps.isFullAdmin) {
       tabs.push('dashboard', 'activity', 'anomalies')
     }
-    if (adminCaps.canManageUsers || adminCaps.isFullAdmin) tabs.push('users')
+    if (adminCaps.canManageUsers || adminCaps.isFullAdmin) tabs.push('users', 'demo-requests')
     if (adminCaps.canManageAI || adminCaps.isFullAdmin) tabs.push('ai-models')
     if (adminCaps.canManagePlans || adminCaps.isFullAdmin) tabs.push('plans', 'coupons', 'system-whatsapp')
     if (adminCaps.canManageTickets || adminCaps.isFullAdmin) tabs.push('tickets')
@@ -890,6 +892,19 @@ export default function Admin() {
               <span className="whitespace-nowrap">Coupons</span>
             </button>
           )}
+          {(adminCaps.canManageUsers || adminCaps.isFullAdmin) && (
+            <button
+              onClick={() => setActiveTab('demo-requests')}
+              className={`flex-shrink-0 pb-3 px-3 sm:px-4 border-b-2 transition-colors touch-target flex items-center gap-2 ${
+                activeTab === 'demo-requests' 
+                  ? 'border-amber-500 text-amber-500' 
+                  : 'border-transparent text-gray-500 hover:text-gray-300'
+              }`}
+            >
+              <Mail className="w-5 h-5 flex-shrink-0" />
+              <span className="whitespace-nowrap">Démos</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -960,6 +975,11 @@ export default function Admin() {
       {/* Coupons Tab */}
       {activeTab === 'coupons' && (
         <CouponsContent users={users} />
+      )}
+
+      {/* Demo Requests Tab */}
+      {activeTab === 'demo-requests' && (
+        <DemoRequestsContent />
       )}
 
       {/* System WhatsApp Tab */}

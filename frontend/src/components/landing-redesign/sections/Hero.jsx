@@ -133,14 +133,59 @@ export const Hero = () => {
           transition={{ duration: 0.8, delay: 1.6 }}
           className="mt-20 flex flex-col items-center gap-y-4 mb-10 md:mt-32 md:mb-20"
         >
-          <p className="font-sans text-[10px] md:text-xs font-medium tracking-widest text-gray-400 uppercase px-4 text-center">
+          <p className="font-sans text-[10px] md:text-xs font-medium tracking-widest text-zinc-500 uppercase px-4 text-center">
             Le standard de l'IA conversationnelle en Afrique
           </p>
-          <div className="flex flex-wrap justify-center items-center gap-6 opacity-40 grayscale brightness-200">
-             <span className="text-xs md:text-sm font-bold tracking-tighter">SÉNÉGAL</span>
-             <span className="text-xs md:text-sm font-bold tracking-tighter">CÔTE D'IVOIRE</span>
-             <span className="text-xs md:text-sm font-bold tracking-tighter">CAMEROUN</span>
-             <span className="text-xs md:text-sm font-bold tracking-tighter">GABON</span>
+          <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12 mt-2">
+            {/* Senegal */}
+            <div className="flex flex-col items-center gap-2 group cursor-pointer opacity-50 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 hover:scale-105">
+              <span className="text-[10px] md:text-xs font-bold tracking-widest text-zinc-400 group-hover:text-amber-500 transition-colors uppercase">
+                Sénégal
+              </span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" className="w-8 md:w-10 h-5 md:h-6 rounded shadow-md border border-white/10 transition-transform duration-300 group-hover:scale-105">
+                <rect width="300" height="600" fill="#00853f"/>
+                <rect x="300" width="300" height="600" fill="#fdef42"/>
+                <rect x="600" width="300" height="600" fill="#e31b23"/>
+                <polygon points="450,222 472,290 539,290 485,332 505,400 450,358 395,400 415,332 361,290 428,290" fill="#00853f"/>
+              </svg>
+            </div>
+
+            {/* Côte d'Ivoire */}
+            <div className="flex flex-col items-center gap-2 group cursor-pointer opacity-50 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 hover:scale-105">
+              <span className="text-[10px] md:text-xs font-bold tracking-widest text-zinc-400 group-hover:text-amber-500 transition-colors uppercase">
+                Côte d'Ivoire
+              </span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" className="w-8 md:w-10 h-5 md:h-6 rounded shadow-md border border-white/10 transition-transform duration-300 group-hover:scale-105">
+                <rect width="300" height="600" fill="#f77f00"/>
+                <rect x="300" width="300" height="600" fill="#ffffff"/>
+                <rect x="600" width="300" height="600" fill="#009e60"/>
+              </svg>
+            </div>
+
+            {/* Cameroun */}
+            <div className="flex flex-col items-center gap-2 group cursor-pointer opacity-50 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 hover:scale-105">
+              <span className="text-[10px] md:text-xs font-bold tracking-widest text-zinc-400 group-hover:text-amber-500 transition-colors uppercase">
+                Cameroun
+              </span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" className="w-8 md:w-10 h-5 md:h-6 rounded shadow-md border border-white/10 transition-transform duration-300 group-hover:scale-105">
+                <rect width="300" height="600" fill="#007a5e"/>
+                <rect x="300" width="300" height="600" fill="#ce1126"/>
+                <rect x="600" width="300" height="600" fill="#fcd116"/>
+                <polygon points="450,222 472,290 539,290 485,332 505,400 450,358 395,400 415,332 361,290 428,290" fill="#fcd116"/>
+              </svg>
+            </div>
+
+            {/* Gabon */}
+            <div className="flex flex-col items-center gap-2 group cursor-pointer opacity-50 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 hover:scale-105">
+              <span className="text-[10px] md:text-xs font-bold tracking-widest text-zinc-400 group-hover:text-amber-500 transition-colors uppercase">
+                Gabon
+              </span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" className="w-8 md:w-10 h-5 md:h-6 rounded shadow-md border border-white/10 transition-transform duration-300 group-hover:scale-105">
+                <rect width="900" height="200" fill="#009e60"/>
+                <rect y="200" width="900" height="200" fill="#fcd116"/>
+                <rect y="400" width="900" height="200" fill="#3a75c4"/>
+              </svg>
+            </div>
           </div>
         </motion.div>
       </div>

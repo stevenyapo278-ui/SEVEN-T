@@ -1267,4 +1267,49 @@ router.put('/security/bruteforce', authenticateAdmin, requirePermission('platfor
     }
 });
 
+// ==================== DEMO REQUESTS ====================
+
+// Get all demo requests
+router.get('/demo-requests', authenticateAdmin, async (req, res) => {
+    try {
+        const rows = await db.all('SELECT * FROM demo_requests ORDER BY created_at DESC');
+        res.json({ success: true, data: rows || [] });
+    } catch (error) {
+        console.error('GET /admin/demo-requests error:', error);
+        res.status(500).json({ error: 'Erreur serveur lors de la récupération des demandes de démo' });
+    }
+});
+
+// Update a demo request status
+router.put('/demo-requests/:id', authenticateAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
+        
+        if (!status) {
+            return res.status(400).json({ error: 'Statut requis' });
+        }
+        
+        await db.run('UPDATE demo_requests SET status = ? WHERE id = ?', status, id);
+        const updated = await db.get('SELECT * FROM demo_requests WHERE id = ?', id);
+        
+        res.json({ success: true, data: updated });
+    } catch (error) {
+        console.error('PUT /admin/demo-requests/:id error:', error);
+        res.status(500).json({ error: 'Erreur serveur lors de la mise à jour de la demande de démo' });
+    }
+});
+
+// Delete a demo request
+router.delete('/demo-requests/:id', authenticateAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        await db.run('DELETE FROM demo_requests WHERE id = ?', id);
+        res.json({ success: true, message: 'Demande de démo supprimée' });
+    } catch (error) {
+        console.error('DELETE /admin/demo-requests/:id error:', error);
+        res.status(500).json({ error: 'Erreur serveur lors de la suppression de la demande de démo' });
+    }
+});
+
 export default router;

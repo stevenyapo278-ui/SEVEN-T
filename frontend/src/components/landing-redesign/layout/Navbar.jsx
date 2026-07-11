@@ -10,10 +10,10 @@ export const Navbar = () => {
 
   const navLinks = [
     { name: "Produit", href: "#ecosystem" },
-    { name: "Fonctions", href: "#features" },
-    { name: "Demo", href: "#demo" },
+    { name: "Solutions", href: "#features" },
+    { name: "Demander une démo", href: "#demo" },
     { name: "Tarifs", href: "#pricing" },
-    { name: "Avis", href: "#testimonials" },
+    { name: "Témoignages", href: "#testimonials" },
   ];
 
   return (
@@ -66,7 +66,7 @@ export const Navbar = () => {
                   className="group relative hidden md:inline-flex items-center justify-center overflow-hidden rounded-full p-[1px] transition-all duration-300 hover:shadow-[0_0_20px_rgba(245,158,11,0.1)]"
                 >
                   <span className="relative flex h-full w-full items-center justify-center gap-2 rounded-full bg-white/[0.03] border border-white/10 px-6 py-2.5 text-[11px] font-bold tracking-widest text-white uppercase transition-all duration-300 group-hover:bg-white/[0.08] group-hover:border-white/20">
-                    <span className="relative z-10">Démarrer</span>
+                    <span className="relative z-10">Essai Gratuit</span>
                     <ArrowRight className="relative z-10 h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
                 </Link>

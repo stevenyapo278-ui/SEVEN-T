@@ -1117,6 +1117,18 @@ export async function initDatabase() {
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         );
         CREATE INDEX IF NOT EXISTS idx_push_tokens_user ON push_tokens(user_id);
+
+        CREATE TABLE IF NOT EXISTS demo_requests (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL,
+            phone TEXT,
+            company TEXT,
+            message TEXT,
+            status TEXT DEFAULT 'pending',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE INDEX IF NOT EXISTS idx_demo_requests_created ON demo_requests(created_at DESC);
     `);
 
     // AI models, API keys, usage and subscription_plans (public endpoints depend on these)
