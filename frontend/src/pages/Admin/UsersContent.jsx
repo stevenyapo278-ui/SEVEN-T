@@ -294,6 +294,14 @@ export default function UsersContent({
                                 
                                 <div className="grid grid-cols-2 gap-y-4 gap-x-6">
                                   <div>
+                                    <div className="text-[10px] text-gray-500 uppercase font-bold tracking-tight">Entreprise</div>
+                                    <div className="text-sm text-gray-200 font-medium">{user.company || 'Non renseigné'}</div>
+                                  </div>
+                                  <div>
+                                    <div className="text-[10px] text-gray-500 uppercase font-bold tracking-tight">Téléphone</div>
+                                    <div className="text-sm text-gray-200 font-medium">{user.notification_number || 'Non renseigné'}</div>
+                                  </div>
+                                  <div>
                                     <div className="text-[10px] text-gray-500 uppercase font-bold tracking-tight">Secteur / Industrie</div>
                                     <div className="text-sm text-gray-200 font-medium">{user.industry || 'Non renseigné'}</div>
                                   </div>

@@ -38,7 +38,8 @@ export default function UserModal({ user, onClose, onSave, plans = [], rolesList
     industry: user?.industry || '',
     job_title: user?.job_title || '',
     company_size: user?.company_size || '',
-    primary_goal: user?.primary_goal || ''
+    primary_goal: user?.primary_goal || '',
+    notification_number: user?.notification_number || ''
   })
 
   // Sync plan defaults for new users
@@ -153,18 +154,29 @@ export default function UserModal({ user, onClose, onSave, plans = [], rolesList
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-                  {isEdit ? 'Nouveau mot de passe (optionnel)' : 'Mot de passe initial'}
-                </label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Numéro de téléphone</label>
                 <input
-                  type="password"
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  type="tel"
+                  value={formData.notification_number}
+                  onChange={(e) => setFormData({ ...formData, notification_number: e.target.value.replace(/[^\d]/g, '') })}
                   className="input-dark w-full"
-                  required={!isEdit}
-                  minLength={6}
+                  placeholder="33612345678"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                {isEdit ? 'Nouveau mot de passe (optionnel)' : 'Mot de passe initial'}
+              </label>
+              <input
+                type="password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                className="input-dark w-full"
+                required={!isEdit}
+                minLength={6}
+              />
             </div>
 
             {/* Business Profile Section */}

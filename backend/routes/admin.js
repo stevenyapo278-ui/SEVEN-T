@@ -326,7 +326,8 @@ router.put('/users/:id', authenticateAdmin, requirePermission('users.write'), as
             subscription_end_date,
             can_manage_users, can_manage_plans, can_view_stats, can_manage_ai, can_manage_tickets,
             roles,
-            industry, job_title, company_size, primary_goal
+            industry, job_title, company_size, primary_goal,
+            notification_number
         } = req.body;
 
         const existing = await db.get('SELECT * FROM users WHERE id = ?', req.params.id);
@@ -527,6 +528,10 @@ router.put('/users/:id', authenticateAdmin, requirePermission('users.write'), as
             setClauses.push('primary_goal = ?');
             params.push(primary_goal || null);
         }
+        if (notification_number !== undefined) {
+            setClauses.push('notification_number = ?');
+            params.push(notification_number || null);
+        }
 
         // Allow explicit override of subscription_end_date (only if plan didn't already set it)
         if (subscription_end_date !== undefined && !planChanged) {
@@ -609,7 +614,8 @@ router.put('/users/:id', authenticateAdmin, requirePermission('users.write'), as
             'voice_responses_enabled', 'payment_module_enabled', 'analytics_module_enabled', 'reports_module_enabled',
             'availability_hours_enabled', 'next_best_action_enabled', 'conversion_score_enabled', 'daily_briefing_enabled',
             'sentiment_routing_enabled', 'catalog_import_enabled', 'human_handoff_alerts_enabled',
-            'flows_module_enabled', 'whatsapp_status_enabled', 'leads_management_enabled', 'campaigns_module_enabled', 'polls_module_enabled', 'proactive_advisor_enabled', 'proactive_requires_validation', 'whatsapp_official_api_enabled'
+            'flows_module_enabled', 'whatsapp_status_enabled', 'leads_management_enabled', 'campaigns_module_enabled', 'polls_module_enabled', 'proactive_advisor_enabled', 'proactive_requires_validation', 'whatsapp_official_api_enabled',
+            'notification_number'
         ];
         fieldsToTrack.forEach(field => {
             if (req.body[field] !== undefined && String(existing[field]) !== String(req.body[field])) {
@@ -914,7 +920,8 @@ router.post('/users', authenticateAdmin, requirePermission('users.write'), async
             can_manage_users, can_manage_plans, can_view_stats, can_manage_ai, can_manage_tickets,
             parent_user_id,
             roles,
-            industry, job_title, company_size, primary_goal
+            industry, job_title, company_size, primary_goal,
+            notification_number
         } = req.body;
 
         if (!name || !email || !password) {
@@ -963,9 +970,10 @@ router.post('/users', authenticateAdmin, requirePermission('users.write'), async
                 whatsapp_official_api_enabled,
                 can_manage_users, can_manage_plans, can_view_stats, can_manage_ai, can_manage_tickets,
                 parent_user_id, role,
-                industry, job_title, company_size, primary_goal
+                industry, job_title, company_size, primary_goal,
+                notification_number
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `, userId, name, email, hashedPassword, company || '', planToUse, credits || 0, is_admin || 0, 
            subscriptionStatus, subscriptionEndDate,
            voice_responses_enabled ? 1 : 0, payment_module_enabled ? 1 : 0, analytics_module_enabled ? 1 : 0, reports_module_enabled ? 1 : 0,
@@ -978,7 +986,8 @@ router.post('/users', authenticateAdmin, requirePermission('users.write'), async
            whatsapp_official_api_enabled ? 1 : 0,
            can_manage_users ? 1 : 0, can_manage_plans ? 1 : 0, can_view_stats ? 1 : 0, can_manage_ai ? 1 : 0, can_manage_tickets ? 1 : 0,
            parent_user_id || null, parent_user_id ? 'manager' : 'user',
-           industry || null, job_title || null, company_size || null, primary_goal || null
+           industry || null, job_title || null, company_size || null, primary_goal || null,
+           notification_number || null
         );
 
         await activityLogger.log({
