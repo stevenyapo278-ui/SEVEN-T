@@ -76,6 +76,7 @@ export const Footer = () => {
                   { name: "Tarifs", href: "#pricing" },
                   { name: "Démo", href: "#demo" },
                   { name: "API", to: "/dashboard/docs" },
+                  { name: "Sitemap", href: "/sitemap.xml" },
                 ].map((item) => (
                   <li key={item.name}>
                     {item.to ? (

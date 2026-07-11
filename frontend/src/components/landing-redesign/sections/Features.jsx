@@ -152,10 +152,10 @@ export const Features = () => {
                 Transformez votre numéro WhatsApp en une <strong>machine de vente autonome</strong>. Nos agents IA qualifient vos prospects, répondent aux questions complexes et concluent des ventes sans aucune intervention humaine.
               </p>
               <p>
-                Connectez vos catalogues produits et laissez l'IA gérer les stocks, les commandes et les paiements directement dans le chat. Une expérience fluide qui multiplie vos taux de conversion.
+                Connectez vos catalogues produits et laissez l'IA gérer les stocks, les commandes et les paiements directement dans le chat. Une expérience fluide et sécurisée qui multiplie vos taux de conversion et fidélise vos clients dès le premier contact.
               </p>
               <p className="hidden sm:block">
-                Relances intelligentes et personnalisées — ne perdez plus jamais un client grâce à des suivis basés sur le comportement d'achat réel.
+                Profitez de relances intelligentes et personnalisées. Notre système d'IA analyse les intentions d'achat pour envoyer le bon message au bon moment — ne perdez plus jamais un prospect grâce à des suivis automatisés basés sur le comportement d'achat réel.
               </p>
             </div>
           </div>
