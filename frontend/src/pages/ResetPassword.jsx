@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Lock, ArrowRight, AlertCircle, CheckCircle2, ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
+import { Helmet } from 'react-helmet-async'
 
 const Logo = () => (
   <img src="/logo.svg" alt="SEVEN T" className="h-8 sm:h-10 w-auto object-contain max-w-[200px] sm:max-w-none" />
@@ -62,6 +63,10 @@ export default function ResetPassword() {
       className="min-h-screen bg-space-950 flex flex-col justify-center py-6 sm:py-12 px-4 sm:px-6 lg:px-8 relative overflow-x-hidden overflow-y-auto"
       style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
     >
+      <Helmet>
+        <title>Nouveau mot de passe | SEVEN-T</title>
+        <meta name="description" content="Créez un nouveau mot de passe sécurisé pour votre compte SEVEN-T." />
+      </Helmet>
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-blue-500/10 rounded-full blur-3xl" />
         <div className="absolute bottom-1/4 right-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-gold-400/5 rounded-full blur-3xl" />

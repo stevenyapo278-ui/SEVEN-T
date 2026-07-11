@@ -4,6 +4,7 @@ import { Mail, ArrowRight, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-r
 import toast from 'react-hot-toast'
 import api from '../services/api'
 import { useTheme } from '../contexts/ThemeContext'
+import { Helmet } from 'react-helmet-async'
 
 // Logo du SaaS (fichier public/logo.svg)
 const Logo = () => (
@@ -45,6 +46,10 @@ export default function ForgotPassword() {
       }`}
       style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
     >
+      <Helmet>
+        <title>Mot de passe oublié | SEVEN-T</title>
+        <meta name="description" content="Récupérez l'accès à votre compte SEVEN-T pour gérer vos assistants WhatsApp IA." />
+      </Helmet>
       {/* Background effects */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-blue-500/10 rounded-full blur-3xl" />
