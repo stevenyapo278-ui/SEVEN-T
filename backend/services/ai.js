@@ -8,7 +8,7 @@ import { debugIngest } from '../utils/debugIngest.js';
 import db from '../database/init.js';
 import { AI_CONFIG, getModelName, getHistoryLimit, getGenerationConfig } from '../config/ai.config.js';
 import { aiLogger } from '../utils/logger.js';
-import { geminiCircuitBreaker, openaiCircuitBreaker, openrouterCircuitBreaker } from '../utils/circuitBreaker.js';
+import { geminiCircuitBreaker, openaiCircuitBreaker, openrouterCircuitBreaker, nvidiaCircuitBreaker } from '../utils/circuitBreaker.js';
 import { countTokensSync } from '../utils/tokenizer.js';
 import { getSmartWindow } from '../utils/conversationMemory.js';
 import { withExponentialBackoff } from '../utils/retryHelper.js';
@@ -22,6 +22,7 @@ class AIService {
         this.openaiClient = null;
         this.geminiClient = null;
         this.openrouterClient = null;
+        this.nvidiaClient = null;
         this.initialized = false;
     }
 
@@ -66,6 +67,19 @@ class AIService {
             }
         }
 
+        // Initialize NVIDIA (NIM models via OpenAI compatible API)
+        if (process.env.NVIDIA_API_KEY) {
+            try {
+                this.nvidiaClient = new OpenAI({
+                    apiKey: process.env.NVIDIA_API_KEY,
+                    baseURL: 'https://integrate.api.nvidia.com/v1'
+                });
+                console.log('✅ [AI] NVIDIA NIM initialisé');
+            } catch (error) {
+                console.error('❌ [AI] Erreur initialisation NVIDIA NIM:', error.message);
+            }
+        }
+
         // The warning will only be shown if after checking both ENV and DB we still have nothing
         // Since initialize is called before refreshClientsFromDb, we'll let refreshClientsFromDb handle the "actual" status log
         this.initialized = true;
@@ -99,6 +113,11 @@ class AIService {
             return 'openai';
         }
 
+        // Modèles NVIDIA
+        if (modelName?.startsWith('nvidia/') || modelName?.startsWith('meta/') || modelName?.startsWith('mistralai/') || modelName?.startsWith('nvidia')) {
+            return 'nvidia';
+        }
+
         // Par défaut: Ordre de préférence selon les clients configurés
         if (this.geminiClient) return 'gemini';
         if (this.openaiClient) return 'openai';
@@ -129,7 +148,8 @@ class AIService {
             return {
                 gemini: process.env.GEMINI_API_KEY,
                 openai: process.env.OPENAI_API_KEY,
-                openrouter: process.env.OPENROUTER_API_KEY
+                openrouter: process.env.OPENROUTER_API_KEY,
+                nvidia: process.env.NVIDIA_API_KEY
             }[provider] || null;
         } catch (error) {
             console.error(`[AI] Error fetching API key for ${provider}:`, error.message);
@@ -156,6 +176,10 @@ class AIService {
                     const { GoogleGenerativeAI } = await import('@google/generative-ai');
                     this.geminiClient = new GoogleGenerativeAI(api_key);
                     console.log('[AI] Gemini client initialized from DB key');
+                } else if (provider === 'nvidia') {
+                    // Always reinitialize or initialize if not set to pick up key changes from admin panel
+                    this.nvidiaClient = new OpenAI({ apiKey: api_key.trim(), baseURL: 'https://integrate.api.nvidia.com/v1' });
+                    console.log('[AI] NVIDIA NIM client initialized from DB key');
                 }
             }
         } catch (err) {
@@ -529,6 +553,10 @@ RÈGLES :
             } else if (provider === 'openrouter') {
                 response = await openrouterCircuitBreaker.execute(() => 
                     this.generateOpenRouterResponse(agent, conversationHistory, userMessage, knowledgeBase, messageAnalysis, apiKey)
+                );
+            } else if (provider === 'nvidia') {
+                response = await nvidiaCircuitBreaker.execute(() => 
+                    this.generateNvidiaResponse(agent, conversationHistory, userMessage, knowledgeBase, messageAnalysis, apiKey)
                 );
             } else {
                 response = this.fallbackResponse(agent, userMessage);
@@ -1705,6 +1733,85 @@ Si le client mentionne plusieurs adresses ou personnes différentes ("pour mon a
             tokens: tokensUsed,
             provider: 'openai',
             model: openaiModel
+        };
+    }
+
+    /**
+     * Génère une réponse avec NVIDIA NIM (API compatible OpenAI)
+     */
+    async generateNvidiaResponse(agent, conversationHistory, userMessage, knowledgeBase = [], messageAnalysis = null, customApiKey = null) {
+        let client = this.nvidiaClient;
+        if (customApiKey) {
+            try {
+                client = new OpenAI({ 
+                    apiKey: customApiKey.trim(),
+                    baseURL: 'https://integrate.api.nvidia.com/v1'
+                });
+            } catch (e) {
+                console.error('[AI] Invalid custom NVIDIA API key:', e.message);
+            }
+        }
+
+        if (!client) {
+            throw new Error('NVIDIA non initialisé (clé manquante ou non configurée dans Admin → Clés API)');
+        }
+        const { prompt: systemPrompt } = this.buildSystemPrompt(agent, knowledgeBase, messageAnalysis);
+        const structuredInstruction = agent.template === 'assistant' 
+            ? '\n\n⚠️ FORMAT DE RÉPONSE — Réponds UNIQUEMENT par un objet JSON valide contenant "response" (string) et "action" (optionnel, format objet dicté dans tes instructions système).'
+            : '\n\n⚠️ FORMAT DE RÉPONSE — Réponds UNIQUEMENT par un objet JSON valide avec:\n- "response" (string: ton message au client)\n- "need_human" (boolean: true si transfert nécessaire)\n- "booking" (optionnel, objet: {"summary": string, "startTime": ISO_STRING, "endTime": ISO_STRING} si tu dois enregistrer un rdv)\nExemple: {"response": "C\'est noté pour demain 10h !", "need_human": false, "booking": {"summary": "RDV Client", "startTime": "2026-03-14T10:00:00Z", "endTime": "2026-03-14T11:00:00Z"}}';
+
+        // Construire les messages
+        const messages = [
+            { role: 'system', content: `${systemPrompt}${structuredInstruction}` }
+        ];
+
+        const historyLimit = getHistoryLimit('nvidia');
+        const recentHistory = getSmartWindow(conversationHistory, {
+            maxMessages: historyLimit,
+            maxTokens: 2000,
+            prioritizeRecent: true,
+            enableCompression: conversationHistory.length > 20
+        });
+        for (const msg of recentHistory) {
+            messages.push({
+                role: msg.role === 'user' ? 'user' : 'assistant',
+                content: msg.role === 'assistant' 
+                    ? JSON.stringify({ response: msg.content, need_human: false })
+                    : msg.content
+            });
+        }
+
+        messages.push({
+            role: 'user',
+            content: `📩 MESSAGE ACTUEL DU CLIENT (réponds à ce message):\n\n${userMessage}`
+        });
+
+        const nvidiaModel = agent._resolvedModel || agent.model;
+        const genConfig = getGenerationConfig(agent);
+        const maxTokens = Math.max(genConfig.maxTokens || 500, 2048);
+        
+        const completion = await client.chat.completions.create({
+            model: nvidiaModel,
+            messages,
+            temperature: genConfig.temperature,
+            max_tokens: maxTokens,
+            response_format: { type: "json_object" }
+        });
+
+        const rawResponse = completion.choices[0]?.message?.content || '';
+        const tokensUsed = completion.usage?.total_tokens || 0;
+        const parsed = this.parseStructuredLlmResponse(rawResponse);
+        const validated = this.validateStructuredOutput(parsed, 4096);
+
+        console.log(`[AI] NVIDIA réponse (${tokensUsed} tokens), need_human=${validated.need_human}: "${validated.content.substring(0, 50)}..."`);
+
+        return {
+            content: validated.content,
+            need_human: validated.need_human,
+            action: validated.action || null,
+            tokens: tokensUsed,
+            provider: 'nvidia',
+            model: nvidiaModel
         };
     }
 

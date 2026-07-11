@@ -67,6 +67,7 @@ export default function AIModelsContent({
       case 'gemini': return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
       case 'openai': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
       case 'openrouter': return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+      case 'nvidia': return 'bg-green-500/20 text-green-400 border-green-500/30'
       default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30'
     }
   }
@@ -231,8 +232,8 @@ export default function AIModelsContent({
               <RefreshCw className="w-4 h-4" />
             </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {['gemini', 'openai', 'openrouter'].map(provider => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {['gemini', 'openai', 'openrouter', 'nvidia'].map(provider => {
               const state = cbHealth[provider]
               const isOpen = state?.state === 'OPEN'
               const isHalf = state?.state === 'HALF_OPEN'
@@ -273,8 +274,8 @@ export default function AIModelsContent({
           <Key className="w-5 h-5 text-gold-400" />
           Clés API
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {['gemini', 'openai', 'openrouter'].map(provider => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {['gemini', 'openai', 'openrouter', 'nvidia'].map(provider => {
             const keyData = apiKeys.find(k => k.provider === provider)
             const hasKey = keyData?.has_key
             const isActive = keyData?.is_active
@@ -535,6 +536,7 @@ export function AIModelModal({ model, onClose, onSave }) {
                 <option value="gemini">Google Gemini</option>
                 <option value="openai">OpenAI</option>
                 <option value="openrouter">OpenRouter</option>
+                <option value="nvidia">NVIDIA NIM</option>
               </select>
             </div>
             <div>
@@ -650,6 +652,7 @@ export function APIKeyModal({ keyData, onClose, onSave }) {
       case 'gemini': return 'Google Gemini'
       case 'openai': return 'OpenAI'
       case 'openrouter': return 'OpenRouter'
+      case 'nvidia': return 'NVIDIA NIM'
       default: return provider
     }
   }
@@ -659,6 +662,7 @@ export function APIKeyModal({ keyData, onClose, onSave }) {
       case 'gemini': return 'https://aistudio.google.com/app/apikey'
       case 'openai': return 'https://platform.openai.com/api-keys'
       case 'openrouter': return 'https://openrouter.ai/keys'
+      case 'nvidia': return 'https://build.nvidia.com/'
       default: return null
     }
   }

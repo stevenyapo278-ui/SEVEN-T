@@ -45,7 +45,8 @@ export const AI_CONFIG = {
     conversationHistory: {
         gemini: 20,      // Last N messages for Gemini
         openai: 30,     // Last N messages for OpenAI
-        openrouter: 30  // Last N messages for OpenRouter
+        openrouter: 30,  // Last N messages for OpenRouter
+        nvidia: 30      // Last N messages for NVIDIA NIM
     },
 
     // Retry and timeout settings

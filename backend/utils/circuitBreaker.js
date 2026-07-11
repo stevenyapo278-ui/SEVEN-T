@@ -155,4 +155,11 @@ export const openrouterCircuitBreaker = new CircuitBreaker({
     timeout: 120000
 });
 
+export const nvidiaCircuitBreaker = new CircuitBreaker({
+    failureThreshold: 10,
+    resetTimeout: 30000,
+    halfOpenRequests: 1,
+    timeout: 120000
+});
+
 export default CircuitBreaker;

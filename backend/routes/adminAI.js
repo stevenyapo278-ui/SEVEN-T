@@ -4,7 +4,7 @@ import { authenticateAdmin, requirePermission } from '../middleware/auth.js';
 import { v4 as uuidv4 } from 'uuid';
 import aiService from '../services/ai.js';
 import { activityLogger } from '../services/activityLogger.js';
-import { geminiCircuitBreaker, openaiCircuitBreaker, openrouterCircuitBreaker } from '../utils/circuitBreaker.js';
+import { geminiCircuitBreaker, openaiCircuitBreaker, openrouterCircuitBreaker, nvidiaCircuitBreaker } from '../utils/circuitBreaker.js';
 
 const router = Router();
 
@@ -379,7 +379,7 @@ router.put('/api-keys/:provider', authenticateAdmin, requirePermission('ai.keys.
         const { api_key, is_active } = req.body;
         const { provider } = req.params;
 
-        if (!['gemini', 'openai', 'openrouter'].includes(provider)) {
+        if (!['gemini', 'openai', 'openrouter', 'nvidia'].includes(provider)) {
             return res.status(400).json({ error: 'Provider invalide' });
         }
 
@@ -419,7 +419,8 @@ router.put('/api-keys/:provider', authenticateAdmin, requirePermission('ai.keys.
         const envVarName = {
             gemini: 'GEMINI_API_KEY',
             openai: 'OPENAI_API_KEY',
-            openrouter: 'OPENROUTER_API_KEY'
+            openrouter: 'OPENROUTER_API_KEY',
+            nvidia: 'NVIDIA_API_KEY'
         }[provider];
 
         if (envVarName && api_key) {
@@ -462,7 +463,8 @@ router.post('/api-keys/:provider/test', authenticateAdmin, requirePermission('ai
         let apiKey = keyRecord?.api_key || process.env[{
             gemini: 'GEMINI_API_KEY',
             openai: 'OPENAI_API_KEY',
-            openrouter: 'OPENROUTER_API_KEY'
+            openrouter: 'OPENROUTER_API_KEY',
+            nvidia: 'NVIDIA_API_KEY'
         }[provider]];
 
         if (apiKey) apiKey = apiKey.trim();
@@ -549,6 +551,21 @@ router.post('/api-keys/:provider/test', authenticateAdmin, requirePermission('ai
                 }
             } catch (e) {
                 testResult = { success: false, message: `Erreur réseau OpenRouter: ${e.message}` };
+            }
+        } else if (provider === 'nvidia') {
+            try {
+                const response = await fetch('https://integrate.api.nvidia.com/v1/models', {
+                    headers: { 'Authorization': `Bearer ${apiKey}` }
+                });
+                if (response.ok) {
+                    testResult = { success: true, message: 'Connexion réussie' };
+                } else {
+                    const errorBody = await response.json().catch(() => ({}));
+                    const detail = errorBody?.error?.message || `Status: ${response.status}`;
+                    testResult = { success: false, message: `Erreur NVIDIA NIM: ${detail}` };
+                }
+            } catch (e) {
+                testResult = { success: false, message: `Erreur réseau NVIDIA NIM: ${e.message}` };
             }
         }
 
@@ -796,7 +813,8 @@ router.get('/health', authenticateAdmin, requirePermission('platform.stats.read'
         res.json({
             gemini: geminiCircuitBreaker.getState(),
             openai: openaiCircuitBreaker.getState(),
-            openrouter: openrouterCircuitBreaker.getState()
+            openrouter: openrouterCircuitBreaker.getState(),
+            nvidia: nvidiaCircuitBreaker.getState()
         });
     } catch (error) {
         console.error('Get AI health error:', error);
@@ -811,6 +829,7 @@ router.post('/health/:provider/reset', async (req, res) => {
         if (provider === 'gemini') geminiCircuitBreaker.reset();
         else if (provider === 'openai') openaiCircuitBreaker.reset();
         else if (provider === 'openrouter') openrouterCircuitBreaker.reset();
+        else if (provider === 'nvidia') nvidiaCircuitBreaker.reset();
         else return res.status(400).json({ error: 'Provider inconnu' });
 
         res.json({ message: `Circuit breaker ${provider} réinitialisé` });

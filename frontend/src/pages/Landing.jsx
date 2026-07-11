@@ -207,9 +207,14 @@ const Landing = () => {
                         {user ? "Accéder au tableau de bord" : "Commencer l'essai gratuit"}
                      </button>
                    </Link>
-                   <button className="text-zinc-400 hover:text-white transition-colors text-sm font-bold uppercase tracking-widest">
+                   <a
+                     href="https://wa.me/2250705198019?text=Bonjour,%20je%20souhaite%20contacter%20un%20expert%20SEVEN-T"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     className="text-zinc-400 hover:text-white transition-colors text-sm font-bold uppercase tracking-widest"
+                   >
                       Contacter un expert
-                   </button>
+                   </a>
                 </div>
              </m.div>
           </section>
