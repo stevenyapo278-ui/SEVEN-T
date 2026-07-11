@@ -121,10 +121,25 @@ router.post('/action', async (req, res) => {
 
             // ── CREATE ORDER ─────────────────────────────────────────────────
             case 'CREATE_ORDER': {
-                const { customerName, customerPhone, items, notes, currency } = data;
-                if (!customerName || !items?.length) {
+                const customerName = data.customerName || data.customer_name;
+                const customerPhone = data.customerPhone || data.customer_phone;
+                const notes = data.notes;
+                const currency = data.currency;
+                let rawItems = data.items || [];
+                
+                if (!customerName || !rawItems?.length) {
                     return res.status(400).json({ ok: false, error: 'Nom et articles requis' });
                 }
+
+                // Map items to camelCase format expected by orderService
+                const items = rawItems.map(item => ({
+                    productId: item.productId ?? item.product_id ?? null,
+                    productName: item.productName ?? item.product_name ?? 'Article',
+                    productSku: item.productSku ?? item.product_sku ?? null,
+                    quantity: parseInt(item.quantity ?? item.qty ?? 1, 10) || 1,
+                    unitPrice: parseFloat(item.unitPrice ?? item.unit_price ?? item.price ?? 0) || 0
+                }));
+
                 const order = await orderService.createOrder(ownerId, {
                     customerName,
                     customerPhone: customerPhone || null,
@@ -154,7 +169,7 @@ router.post('/action', async (req, res) => {
 
             // ── VALIDATE ORDER ───────────────────────────────────────────────
             case 'VALIDATE_ORDER': {
-                const { orderId } = data;
+                const orderId = data.orderId || data.order_id;
                 if (!orderId) return res.status(400).json({ ok: false, error: 'ID de commande requis' });
                 const result = await orderService.validateOrder(orderId, ownerId, 'Assistant IA');
                 if (!result.success) return res.status(400).json({ ok: false, error: result.error });
@@ -163,7 +178,8 @@ router.post('/action', async (req, res) => {
 
             // ── UPDATE PRODUCT STOCK ─────────────────────────────────────────
             case 'UPDATE_PRODUCT_STOCK': {
-                const { productId, quantity, notes } = data;
+                const productId = data.productId || data.product_id;
+                const quantity = data.quantity ?? data.qty;
                 if (!productId || quantity == null) {
                     return res.status(400).json({ ok: false, error: 'ID produit et quantité requis' });
                 }
@@ -197,7 +213,7 @@ router.post('/action', async (req, res) => {
 
             // ── SEARCH ORDER ─────────────────────────────────────────────────
             case 'SEARCH_ORDER': {
-                const { customerName } = data;
+                const customerName = data.customerName || data.customer_name;
                 if (!customerName) return res.status(400).json({ ok: false, error: 'Nom requis' });
                 const orders = await db.all(
                     `SELECT id, customer_name, customer_phone, status, total_amount, currency, created_at

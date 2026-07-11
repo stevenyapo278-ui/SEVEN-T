@@ -1085,6 +1085,7 @@ Si le client mentionne plusieurs adresses ou personnes différentes ("pour mon a
             generationConfig: {
                 temperature: genConfig.temperature,
                 maxOutputTokens,
+                responseMimeType: "application/json"
             }
         });
 
@@ -1686,7 +1687,8 @@ Si le client mentionne plusieurs adresses ou personnes différentes ("pour mon a
             model: openaiModel,
             messages,
             temperature: genConfig.temperature,
-            max_tokens: maxTokens
+            max_tokens: maxTokens,
+            response_format: { type: "json_object" }
         });
 
         const rawResponse = completion.choices[0]?.message?.content || '';
@@ -1805,7 +1807,8 @@ Si le client mentionne plusieurs adresses ou personnes différentes ("pour mon a
                     model: modelName,
                     messages,
                     temperature: genConfig.temperature,
-                    max_tokens: maxTokens
+                    max_tokens: maxTokens,
+                    response_format: { type: "json_object" }
                 });
 
                 let rawResponse = completion.choices[0]?.message?.content || '';

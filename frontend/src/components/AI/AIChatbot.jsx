@@ -47,7 +47,9 @@ async function executeAction(action, navigate, onClose) {
     }
 
     case 'CREATE_PRODUCT': {
-      const { name, price = 0, description = '' } = data
+      const name = data.name || data.productName || data.product_name
+      const price = data.price ?? data.unitPrice ?? data.unit_price ?? 0
+      const description = data.description || data.desc || ''
       await api.post('/products', {
         name,
         price: parseFloat(price) || 0,
@@ -62,7 +64,9 @@ async function executeAction(action, navigate, onClose) {
     }
 
     case 'CREATE_LEAD': {
-      const { name, phone = null, status = 'new' } = data
+      const name = data.name || data.customerName || data.customer_name || data.leadName || data.lead_name
+      const phone = data.phone || data.customerPhone || data.customer_phone || data.phoneNumber || data.phone_number
+      const status = data.status || 'new'
       await api.post('/leads', { name, phone, source: 'AI Chatbot', status })
       return {
         ok: true, icon: UserPlus, color: 'blue',
@@ -523,23 +527,21 @@ export default function AIChatbot({ isOpen, onClose }) {
     setTimeout(() => send(s), 50)
   }
 
-  if (!isOpen) return null
-
   return createPortal(
     <div className="fixed inset-0 z-[998] pointer-events-none">
       <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="absolute inset-0 pointer-events-auto lg:pointer-events-none"
+        className="absolute inset-0 bg-black/10 backdrop-blur-[2px] pointer-events-auto lg:pointer-events-none"
         onClick={onClose}
       />
 
       <m.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        initial={{ opacity: 0, scale: 0.9, y: 40 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        exit={{ opacity: 0, scale: 0.9, y: 40 }}
+        transition={{ type: 'spring', damping: 25, stiffness: 320 }}
         onClick={e => e.stopPropagation()}
         className={`
           pointer-events-auto
@@ -548,8 +550,8 @@ export default function AIChatbot({ isOpen, onClose }) {
           flex flex-col
           rounded-2xl shadow-2xl border overflow-hidden
           ${isDark
-            ? 'bg-space-900 border-space-700 shadow-black/60'
-            : 'bg-white border-zinc-200 shadow-gray-400/20'
+            ? 'bg-space-900/90 border-space-700/80 shadow-black/60 backdrop-blur-xl'
+            : 'bg-white/95 border-zinc-200/80 shadow-gray-400/20 backdrop-blur-xl'
           }
         `}
         style={{ maxHeight: 'min(640px, calc(100vh - 80px))', zIndex: 50 }}
@@ -631,21 +633,29 @@ export default function AIChatbot({ isOpen, onClose }) {
 
         {/* Quick suggestions */}
         {messages.length === 1 && !loading && (
-          <div className={`px-4 pb-2 flex gap-2 flex-wrap flex-shrink-0 border-t pt-3 ${isDark ? 'border-space-700' : 'border-gray-100'}`}>
-            {SUGGESTIONS.map(suggestion => (
-              <button
+          <m.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.3 }}
+            className={`px-4 pb-2 flex gap-2 flex-wrap flex-shrink-0 border-t pt-3 ${isDark ? 'border-space-700' : 'border-gray-100'}`}
+          >
+            {SUGGESTIONS.map((suggestion, idx) => (
+              <m.button
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.15 + idx * 0.05, type: 'spring', stiffness: 300, damping: 20 }}
                 key={suggestion}
                 onClick={() => handleSuggestion(suggestion)}
                 className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
                   isDark
-                    ? 'border-space-700 text-zinc-400 hover:border-gold-400/40 hover:text-white'
-                    : 'border-zinc-200 text-zinc-500 hover:border-gold-400/60 hover:text-zinc-900'
+                    ? 'border-space-700 text-zinc-400 hover:border-gold-400/40 hover:text-white hover:bg-space-800'
+                    : 'border-zinc-200 text-zinc-500 hover:border-gold-400/60 hover:text-zinc-900 hover:bg-zinc-50'
                 }`}
               >
                 {suggestion}
-              </button>
+              </m.button>
             ))}
-          </div>
+          </m.div>
         )}
 
         {/* Input */}
